@@ -17,6 +17,7 @@ export const dom = {
         btnStockModeReal: document.getElementById('btn-stock-mode-real'),
         btnStockModeTest: document.getElementById('btn-stock-mode-test'),
         stockModeDescription: document.getElementById('stock-mode-description'),
+        workflowGroupList: document.getElementById('workflow-group-list'),
         
         // Abas principais
         tabNavInsumos: document.getElementById('tab-nav-insumos'),

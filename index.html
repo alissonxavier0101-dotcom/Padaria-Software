@@ -146,8 +146,39 @@
             <span id="stock-mode-description" class="stock-mode-description">Dados sincronizados da padaria.</span>
           </div>
 
-          <!-- Navegação em Abas do Painel Principal -->
-          <nav class="app-nav-tabs" role="tablist">
+          <div id="workflow-group-list" class="workflow-group-list" aria-label="Etapas do sistema">
+            <details class="workflow-group active" data-nav-group="compras" open>
+              <summary><span class="workflow-group-icon" aria-hidden="true">📦</span>Compras e estoque</summary>
+              <div class="workflow-group-tabs" role="tablist" aria-label="Módulos de compras e estoque">
+                <button class="nav-tab-btn workflow-tab active" type="button" role="tab" data-workflow-tab="insumos" aria-selected="true" aria-controls="view-insumos">Estoque e insumos</button>
+                <button class="nav-tab-btn workflow-tab" type="button" role="tab" data-workflow-tab="fornecedores" aria-selected="false" aria-controls="view-fornecedores">Fornecedores e preços</button>
+              </div>
+            </details>
+            <details class="workflow-group" data-nav-group="producao">
+              <summary><span class="workflow-group-icon" aria-hidden="true">🥖</span>Produção</summary>
+              <div class="workflow-group-tabs" role="tablist" aria-label="Módulos de produção">
+                <button class="nav-tab-btn workflow-tab" type="button" role="tab" data-workflow-tab="receitas" aria-selected="false" aria-controls="view-receitas">Receitas e lucro</button>
+                <button class="nav-tab-btn workflow-tab" type="button" role="tab" data-workflow-tab="producoes" aria-selected="false" aria-controls="view-producoes">Produção</button>
+              </div>
+            </details>
+            <details class="workflow-group" data-nav-group="comercial">
+              <summary><span class="workflow-group-icon" aria-hidden="true">🛍️</span>Vendas e clientes</summary>
+              <div class="workflow-group-tabs" role="tablist" aria-label="Módulos de vendas e clientes">
+                <button class="nav-tab-btn workflow-tab" type="button" role="tab" data-workflow-tab="vendas" aria-selected="false" aria-controls="view-vendas">Vendas</button>
+                <button class="nav-tab-btn workflow-tab" type="button" role="tab" data-workflow-tab="pedidos" aria-selected="false" aria-controls="view-pedidos">Encomendas</button>
+                <button class="nav-tab-btn workflow-tab" type="button" role="tab" data-workflow-tab="clientes" aria-selected="false" aria-controls="view-clientes">Clientes</button>
+              </div>
+            </details>
+            <details class="workflow-group" data-nav-group="gestao">
+              <summary><span class="workflow-group-icon" aria-hidden="true">📊</span>Financeiro e relatórios</summary>
+              <div class="workflow-group-tabs" role="tablist" aria-label="Módulo financeiro">
+                <button class="nav-tab-btn workflow-tab" type="button" role="tab" data-workflow-tab="financeiro" aria-selected="false" aria-controls="view-financeiro">Financeiro e relatórios</button>
+              </div>
+            </details>
+          </div>
+
+          <!-- Navegação legada mantida para os módulos existentes -->
+          <nav class="app-nav-tabs legacy-nav-tabs" role="tablist">
             <button id="tab-nav-insumos" class="nav-tab-btn active" type="button" role="tab" aria-selected="true" aria-controls="view-insumos">
               <span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 4px;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>

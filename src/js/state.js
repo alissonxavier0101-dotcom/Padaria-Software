@@ -84,6 +84,8 @@ export let editingRecipeGroupId = null;
 export let activeRecipePanel = 'recipes';
 export let fotoReceitaDataUrl = null;
 export const listasReceitaRecolhidas = new Set();
+export const insumosExpandidos = new Set();
+export const receitasExpandidas = new Set();
 
       // Insumos iniciais de exemplo para a padaria caseira (ingredientes + sacolas + formas)
 export const DEMO_SEED_INSUMOS = [

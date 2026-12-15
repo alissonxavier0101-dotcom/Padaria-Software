@@ -14,6 +14,7 @@ import {
   editingRecipeGroupId,
   fotoReceitaDataUrl,
   listasReceitaRecolhidas,
+  receitasExpandidas,
   currentUser,
   isTestStockMode,
   firestoreDb,
@@ -1593,7 +1594,6 @@ export function renderizarReceitas() {
             </span>
             <span class="receita-category-badge">${categoriaNome}</span>
             <h3 class="receita-nome">${escapeHtml(rec.nome)}</h3>
-            ${rec.descricao ? `<span style="font-size: 12px; color: var(--color-text-secondary);">${escapeHtml(rec.descricao)}</span>` : ''}
           </div>
           <div class="item-card-actions">
             <button
@@ -1634,6 +1634,31 @@ export function renderizarReceitas() {
             </button>
           </div>
         </div>
+        <details
+          class="card-disclosure"
+          data-card-type="receita"
+          data-card-id="${escapeHtml(String(rec.id))}"
+          ${receitasExpandidas.has(String(rec.id)) ? 'open' : ''}
+        >
+          <summary aria-label="Detalhes da receita ${escapeHtml(rec.nome)}">
+            <span class="card-quick-facts recipe-card-quick-facts">
+              <span class="card-quick-stat">
+                <span>Custo / un.</span>
+                <strong>${formatarMoeda(rec.custoUnitario, 2)}</strong>
+              </span>
+              <span class="card-quick-stat">
+                <span>Preço de venda</span>
+                <strong>${formatarMoeda(rec.precoVendaPraticado, 2)}</strong>
+              </span>
+              <span class="card-quick-stat">
+                <span>Lucro / un.</span>
+                <strong>${formatarMoeda(lucroUn, 2)}</strong>
+              </span>
+            </span>
+            <span class="card-disclosure-action">Detalhes</span>
+          </summary>
+          <div class="card-disclosure-content">
+        ${rec.descricao ? `<p class="recipe-card-description">${escapeHtml(rec.descricao)}</p>` : ''}
         ${recipePhoto}
         ${technicalSheet}
         <div class="receita-metrics-grid">
@@ -1801,6 +1826,8 @@ export function renderizarReceitas() {
           <span>Criada por: <strong>${escapeHtml(rec.createdByName || 'Padeiro')}</strong></span>
           <span>${rec.createdAt ? (new Date(rec.createdAt?.toDate ? rec.createdAt.toDate() : rec.createdAt)).toLocaleDateString('pt-BR') : 'Hoje'}</span>
         </div>
+          </div>
+        </details>
       </article>
       `;
   }).join('');
