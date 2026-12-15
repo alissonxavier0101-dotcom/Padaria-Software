@@ -248,7 +248,8 @@ dom.btnLoginGoogle.addEventListener('click', handleLoginGoogle);
           group.open = isOpen;
           group.classList.toggle('active', isOpen);
         });
-        if (openedGroup.dataset.defaultTab) switchTab(openedGroup.dataset.defaultTab);
+        const selectedTab = openedGroup.querySelector('[data-workflow-tab].active');
+        if (!selectedTab && openedGroup.dataset.defaultTab) switchTab(openedGroup.dataset.defaultTab, true);
       }, true);
 
       dom.insumosContainer.addEventListener('toggle', event => {
@@ -697,7 +698,7 @@ dom.btnLoginGoogle.addEventListener('click', handleLoginGoogle);
         dom.inputSearchReceitas.focus();
       });
 
-export function switchTab(tab) {
+export function switchTab(tab, keepWorkflowGroupOpen = false) {
   setActiveTab(tab);
   const tabs = [
     ['insumos', dom.tabNavInsumos, dom.viewInsumos, 'compras'],
@@ -719,7 +720,7 @@ export function switchTab(tab) {
   dom.workflowGroupList.querySelectorAll('.workflow-group').forEach(group => {
     const isActive = group.dataset.navGroup === activeWorkflowGroup;
     group.classList.toggle('active', isActive);
-    group.open = isActive;
+    group.open = keepWorkflowGroupOpen && isActive;
   });
   dom.workflowGroupList.querySelectorAll('[data-workflow-tab]').forEach(button => {
     const isActive = button.dataset.workflowTab === tab;
