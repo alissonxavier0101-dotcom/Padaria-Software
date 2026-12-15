@@ -236,22 +236,31 @@ dom.btnLoginGoogle.addEventListener('click', handleLoginGoogle);
       dom.btnCancelEditInsumo.addEventListener('click', cancelarEdicaoInsumo);
 
       dom.workflowGroupList.addEventListener('click', event => {
-        const button = event.target.closest('[data-workflow-tab]');
-        if (button) switchTab(button.dataset.workflowTab);
-      });
+        const target = event.target;
+        if (!(target instanceof Element)) return;
 
-      dom.workflowGroupList.addEventListener('toggle', event => {
-        const openedGroup = event.target;
-        if (!(openedGroup instanceof HTMLDetailsElement) || !openedGroup.matches('.workflow-group') || !openedGroup.open) return;
+        const button = target.closest('[data-workflow-tab]');
+        if (button) {
+          switchTab(button.dataset.workflowTab, true);
+          return;
+        }
+
+        const summary = target.closest('.workflow-group > summary');
+        if (!summary) return;
+
+        event.preventDefault();
+        const selectedGroup = summary.parentElement;
+        const shouldOpen = !selectedGroup.open;
         dom.workflowGroupList.querySelectorAll('.workflow-group').forEach(group => {
-          const isOpen = group === openedGroup;
-          group.open = isOpen;
-          group.classList.toggle('active', isOpen);
+          group.open = shouldOpen && group === selectedGroup;
+          if (shouldOpen) group.classList.toggle('active', group === selectedGroup);
         });
-        const selectedTab = openedGroup.querySelector('[data-workflow-tab].active');
-        const tabToOpen = selectedTab?.dataset.workflowTab || openedGroup.dataset.defaultTab;
+
+        if (!shouldOpen) return;
+        const tabToOpen = selectedGroup.querySelector('[data-workflow-tab].active')?.dataset.workflowTab
+          || selectedGroup.dataset.defaultTab;
         if (tabToOpen) switchTab(tabToOpen, true);
-      }, true);
+      });
 
       dom.insumosContainer.addEventListener('toggle', event => {
         const disclosure = event.target;
