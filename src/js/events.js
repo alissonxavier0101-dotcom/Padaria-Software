@@ -701,6 +701,7 @@ dom.btnLoginGoogle.addEventListener('click', handleLoginGoogle);
 
 export function switchTab(tab, keepWorkflowGroupOpen = false) {
   setActiveTab(tab);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
   const tabs = [
     ['insumos', dom.tabNavInsumos, dom.viewInsumos, 'compras'],
     ['fornecedores', dom.tabNavFornecedores, dom.viewFornecedores, 'compras'],
