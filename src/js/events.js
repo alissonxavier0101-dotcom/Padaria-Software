@@ -249,7 +249,8 @@ dom.btnLoginGoogle.addEventListener('click', handleLoginGoogle);
           group.classList.toggle('active', isOpen);
         });
         const selectedTab = openedGroup.querySelector('[data-workflow-tab].active');
-        if (!selectedTab && openedGroup.dataset.defaultTab) switchTab(openedGroup.dataset.defaultTab, true);
+        const tabToOpen = selectedTab?.dataset.workflowTab || openedGroup.dataset.defaultTab;
+        if (tabToOpen) switchTab(tabToOpen, true);
       }, true);
 
       dom.insumosContainer.addEventListener('toggle', event => {

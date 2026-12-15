@@ -2192,6 +2192,56 @@ textarea {
   min-width: 0;
 }
 
+#recipe-list-panel:not(.hidden) {
+  display: flex;
+  flex-direction: column;
+}
+
+#recipe-list-panel > #recipe-list-heading { order: 1; }
+#recipe-list-panel > #receitas-container { order: 2; }
+#recipe-list-panel > #empty-state-receitas { order: 3; }
+#recipe-list-panel > .search-box { order: 4; }
+#recipe-list-panel > #recipe-category-pills { order: 5; }
+#recipe-list-panel > #btn-nova-categoria-receita { order: 6; }
+#recipe-list-panel > #recipe-form-actions { order: 7; }
+#recipe-list-panel > #form-receita { order: 8; }
+
+#view-vendas > #sales-metrics { order: 1; }
+#view-vendas > #sales-history-heading { order: 2; }
+#view-vendas > #sales-filters { order: 3; }
+#view-vendas > #sales-list { order: 4; }
+#view-vendas > #sales-empty { order: 5; }
+#view-vendas > #form-venda { order: 6; }
+#view-vendas > #edit-sale-modal { order: 7; }
+
+#view-clientes > #customers-list-heading { order: 1; }
+#view-clientes > #customers-filters { order: 2; }
+#view-clientes > #customers-list { order: 3; }
+#view-clientes > #customers-empty { order: 4; }
+#view-clientes > #form-cliente { order: 5; }
+
+#view-financeiro > #finance-summary { order: 1; }
+#view-financeiro > #finance-calculation-note { order: 2; }
+#view-financeiro > #finance-cashflow-section { order: 3; }
+#view-financeiro > #finance-rankings { order: 4; }
+#view-financeiro > #finance-fixed-expenses-section { order: 5; }
+
+#finance-cashflow-section,
+#finance-fixed-expenses-section {
+  display: flex;
+  flex-direction: column;
+}
+
+#finance-cashflow-section > #finance-transactions-heading { order: 1; }
+#finance-cashflow-section > #finance-transactions-filters { order: 2; }
+#finance-cashflow-section > #finance-transactions-list { order: 3; }
+#finance-cashflow-section > #finance-transactions-empty { order: 4; }
+#finance-cashflow-section > #form-movimento-financeiro { order: 5; }
+
+#finance-fixed-expenses-section > #fixed-expenses-list { order: 1; }
+#finance-fixed-expenses-section > #fixed-expenses-empty { order: 2; }
+#finance-fixed-expenses-section > #form-despesa-fixa { order: 3; }
+
 /* ============================================================
    MODULE METRICS
    ============================================================ */
