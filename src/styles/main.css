@@ -2197,6 +2197,15 @@ textarea {
   flex-direction: column;
 }
 
+#recipe-groups-panel:not(.hidden) {
+  display: flex;
+  flex-direction: column;
+}
+
+#recipe-groups-panel > #recipe-group-templates-list { order: 1; }
+#recipe-groups-panel > #recipe-group-templates-empty { order: 2; }
+#recipe-groups-panel > #form-recipe-group-template { order: 3; }
+
 #recipe-list-panel > #recipe-list-heading { order: 1; }
 #recipe-list-panel > #receitas-container { order: 2; }
 #recipe-list-panel > #empty-state-receitas { order: 3; }

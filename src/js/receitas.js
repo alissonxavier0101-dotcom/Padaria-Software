@@ -1984,6 +1984,7 @@ export function atualizarPrecoVendaProduto() {
 
 export function switchRecipePanel(panel) {
   setActiveRecipePanel(panel === 'groups' ? 'groups' : 'recipes');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
   const showingGroups = activeRecipePanel === 'groups';
   dom.tabRecipeList.classList.toggle('active', !showingGroups);
   dom.tabRecipeList.setAttribute('aria-selected', String(!showingGroups));
