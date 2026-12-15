@@ -248,6 +248,7 @@ dom.btnLoginGoogle.addEventListener('click', handleLoginGoogle);
           group.open = isOpen;
           group.classList.toggle('active', isOpen);
         });
+        if (openedGroup.dataset.defaultTab) switchTab(openedGroup.dataset.defaultTab);
       }, true);
 
       dom.insumosContainer.addEventListener('toggle', event => {

@@ -148,21 +148,21 @@
           </div>
 
           <div id="workflow-group-list" class="workflow-group-list" aria-label="Etapas do sistema">
-            <details class="workflow-group active" data-nav-group="compras" open>
+            <details class="workflow-group active" data-nav-group="compras" data-default-tab="insumos" open>
               <summary><span class="workflow-group-icon" aria-hidden="true">📦</span>Compras e estoque</summary>
               <div class="workflow-group-tabs" role="tablist" aria-label="Módulos de compras e estoque">
                 <button class="nav-tab-btn workflow-tab active" type="button" role="tab" data-workflow-tab="insumos" aria-selected="true" aria-controls="view-insumos">Estoque e insumos</button>
                 <button class="nav-tab-btn workflow-tab" type="button" role="tab" data-workflow-tab="fornecedores" aria-selected="false" aria-controls="view-fornecedores">Fornecedores e preços</button>
               </div>
             </details>
-            <details class="workflow-group" data-nav-group="producao">
+            <details class="workflow-group" data-nav-group="producao" data-default-tab="receitas">
               <summary><span class="workflow-group-icon" aria-hidden="true">🥖</span>Produção</summary>
               <div class="workflow-group-tabs" role="tablist" aria-label="Módulos de produção">
                 <button class="nav-tab-btn workflow-tab" type="button" role="tab" data-workflow-tab="receitas" aria-selected="false" aria-controls="view-receitas">Receitas e lucro</button>
                 <button class="nav-tab-btn workflow-tab" type="button" role="tab" data-workflow-tab="producoes" aria-selected="false" aria-controls="view-producoes">Produção</button>
               </div>
             </details>
-            <details class="workflow-group" data-nav-group="comercial">
+            <details class="workflow-group" data-nav-group="comercial" data-default-tab="vendas">
               <summary><span class="workflow-group-icon" aria-hidden="true">🛍️</span>Vendas e clientes</summary>
               <div class="workflow-group-tabs" role="tablist" aria-label="Módulos de vendas e clientes">
                 <button class="nav-tab-btn workflow-tab" type="button" role="tab" data-workflow-tab="vendas" aria-selected="false" aria-controls="view-vendas">Vendas</button>
@@ -170,7 +170,7 @@
                 <button class="nav-tab-btn workflow-tab" type="button" role="tab" data-workflow-tab="clientes" aria-selected="false" aria-controls="view-clientes">Clientes</button>
               </div>
             </details>
-            <details class="workflow-group" data-nav-group="gestao">
+            <details class="workflow-group" data-nav-group="gestao" data-default-tab="financeiro">
               <summary><span class="workflow-group-icon" aria-hidden="true">📊</span>Financeiro e relatórios</summary>
               <div class="workflow-group-tabs" role="tablist" aria-label="Módulo financeiro">
                 <button class="nav-tab-btn workflow-tab" type="button" role="tab" data-workflow-tab="financeiro" aria-selected="false" aria-controls="view-financeiro">Financeiro e relatórios</button>

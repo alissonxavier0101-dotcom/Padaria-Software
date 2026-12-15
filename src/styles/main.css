@@ -5018,3 +5018,18 @@ input:valid:not(:placeholder-shown) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+@media (min-width: 1024px) {
+  .workflow-group-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .workflow-group[open] {
+    grid-column: auto;
+  }
+
+  .workflow-group-tabs {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 110px), 1fr));
+  }
+}
