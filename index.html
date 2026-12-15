@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
     <title>PanisCustos - Gestão de Custos de Padaria</title>
     <meta name="description" content="Gestão de custos, receitas e estoque da padaria: acompanhe níveis mínimos e dê baixa automática de insumos ao registrar a produção." />
     <meta property="og:title" content="PanisCustos - Gestão de Custos de Padaria" />
@@ -504,6 +505,9 @@
       .btn-clear-search {
         position: absolute;
         right: 12px;
+        width: 44px;
+        min-width: 44px;
+        min-height: 44px;
         background: none;
         border: none;
         font-size: 16px;
@@ -558,6 +562,97 @@
 
       .insumo-card:active {
         background-color: #FFFEFB;
+      }
+
+      .card-disclosure {
+        min-width: 0;
+      }
+
+      .card-disclosure > summary {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto auto;
+        align-items: center;
+        gap: 10px;
+        min-height: 48px;
+        padding: 8px 0;
+        border-top: 1px solid var(--border-color);
+        color: var(--text-primary);
+        cursor: pointer;
+        list-style: none;
+      }
+
+      .card-disclosure > summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .card-disclosure > summary::after {
+        content: '+';
+        color: var(--wheat-deep);
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1;
+      }
+
+      .card-disclosure[open] > summary::after {
+        content: '−';
+      }
+
+      .card-quick-facts {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px 12px;
+        min-width: 0;
+      }
+
+      .recipe-card-quick-facts {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .card-quick-stat {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .card-quick-stat span {
+        color: var(--text-muted);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.035em;
+        text-transform: uppercase;
+      }
+
+      .card-quick-stat strong {
+        color: var(--wheat-deep);
+        font-size: 13px;
+        overflow-wrap: anywhere;
+      }
+
+      .card-disclosure-action {
+        color: var(--text-secondary);
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .card-disclosure-content {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        gap: 12px;
+        padding-top: 4px;
+      }
+
+      .card-disclosure:not([open]) > .card-disclosure-content {
+        display: none;
+      }
+
+      .recipe-card-description {
+        margin: 0;
+        color: var(--text-secondary);
+        font-size: 13px;
+        line-height: 1.45;
       }
 
       .insumo-top {
@@ -1056,6 +1151,83 @@
         display: none;
       }
 
+      .workflow-group-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .workflow-group {
+        min-width: 0;
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        background: #FFFFFF;
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+      }
+
+      .workflow-group > summary {
+        display: flex;
+        min-height: 54px;
+        align-items: center;
+        gap: 9px;
+        padding: 10px 12px;
+        color: var(--text-secondary);
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 750;
+        list-style: none;
+        overflow-wrap: anywhere;
+      }
+
+      .workflow-group > summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .workflow-group > summary::after {
+        content: '+';
+        margin-left: auto;
+        color: var(--text-muted);
+        font-size: 18px;
+        line-height: 1;
+      }
+
+      .workflow-group[open] > summary::after {
+        content: '−';
+      }
+
+      .workflow-group.active {
+        border-color: #B8CDBA;
+        background: #F7FAF6;
+      }
+
+      .workflow-group[open] {
+        grid-column: 1 / -1;
+      }
+
+      .workflow-group.active > summary {
+        color: var(--wheat-deep);
+      }
+
+      .workflow-group-icon {
+        flex: 0 0 auto;
+        font-size: 18px;
+      }
+
+      .workflow-group .app-nav-tabs {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+        gap: 6px;
+        margin: 0;
+        overflow: visible;
+        padding: 8px;
+        border: 0;
+        border-top: 1px solid var(--border-color);
+        border-radius: 0;
+        background: transparent;
+      }
+
       .nav-tab-btn {
         flex: 0 0 auto;
         min-width: 0;
@@ -1095,6 +1267,10 @@
         color: #FFFFFF;
       }
 
+      .workflow-group .nav-tab-btn[hidden] {
+        display: none;
+      }
+
       /* Pills de Filtro por Categoria */
       .category-pills-bar {
         display: flex;
@@ -1128,7 +1304,7 @@
       }
 
       .category-pill:focus-visible {
-        outline: 3px solid var(--wheat-gold);
+        outline: 3px solid var(--focus-ring);
         outline-offset: 2px;
       }
 
@@ -1502,7 +1678,7 @@
 
       .recipe-group-row input {
         min-width: 0;
-        min-height: 36px;
+        min-height: 44px;
         padding: 7px 9px;
       }
 
@@ -1577,6 +1753,7 @@
       }
 
       .btn-remove-draft-item {
+        min-height: 44px;
         background: transparent;
         border: none;
         color: var(--danger);
@@ -1617,11 +1794,12 @@
 
       .loading-spinner {
         display: inline-block;
+        flex: 0 0 auto;
         width: 18px;
         height: 18px;
-        border: 2.5px solid rgba(255, 255, 255, 0.3);
+        border: 2.5px solid currentColor;
         border-radius: 50%;
-        border-top-color: #FFFFFF;
+        border-top-color: transparent;
         animation: spin 0.8s linear infinite;
       }
 
@@ -1794,7 +1972,8 @@
         --border-focus: #B96832;
         --text-primary: #1F3029;
         --text-secondary: #596B61;
-        --text-muted: #748278;
+        --text-muted: #647269;
+        --focus-ring: #174A37;
         --wheat-deep: #234838;
         --wheat-dark: #35634D;
         --wheat-gold: #C8793D;
@@ -1819,7 +1998,6 @@
       }
 
       html {
-        min-width: 320px;
         min-height: 100%;
         background: var(--bg-main);
         scroll-behavior: smooth;
@@ -1827,7 +2005,6 @@
       }
 
       body {
-        min-width: 320px;
         min-height: 100vh;
         margin: 0;
         background:
@@ -1854,7 +2031,7 @@
       button:focus-visible,
       a:focus-visible,
       summary:focus-visible {
-        outline: 3px solid rgba(185, 104, 50, 0.42);
+        outline: 3px solid var(--focus-ring);
         outline-offset: 3px;
       }
 
@@ -2291,6 +2468,7 @@
       input[type="date"],
       input[type="month"],
       input[type="email"],
+      input[type="tel"],
       input[type="password"],
       input[type="search"],
       select,
@@ -2312,6 +2490,7 @@
       input[type="date"],
       input[type="month"],
       input[type="email"],
+      input[type="tel"],
       input[type="password"],
       input[type="search"],
       select {
@@ -2320,7 +2499,7 @@
 
       input::placeholder,
       textarea::placeholder {
-        color: #8A978E;
+        color: var(--text-muted);
         opacity: 1;
       }
 
@@ -2331,6 +2510,14 @@
         outline: none;
         background: #FFFFFF;
         box-shadow: 0 0 0 4px rgba(185, 104, 50, 0.14);
+      }
+
+      input:focus-visible,
+      select:focus-visible,
+      textarea:focus-visible,
+      .recipe-textarea:focus-visible {
+        outline: 3px solid var(--focus-ring);
+        outline-offset: 2px;
       }
 
       input.has-prefix {
@@ -3120,17 +3307,129 @@
         }
       }
 
-      @media (max-width: 390px) {
-        .app-content {
-          padding-inline: 11px;
+      @media (max-width: 619px) {
+        .app-content > *,
+        #view-insumos,
+        #view-fornecedores,
+        #view-receitas,
+        #recipe-list-panel,
+        #recipe-groups-panel,
+        #view-producoes,
+        #view-vendas,
+        #view-pedidos,
+        #view-clientes,
+        #view-financeiro,
+        .card-form,
+        .insumo-card,
+        .receita-card,
+        .module-record-card,
+        .customer-card {
+          min-width: 0;
+          max-width: 100%;
         }
 
-        .top-navbar {
+        .app-nav-tabs {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          overflow: visible;
+        }
+
+        .nav-tab-btn {
+          width: 100%;
+          min-width: 0;
+          justify-content: flex-start;
+          white-space: normal;
+          text-align: left;
+          overflow-wrap: anywhere;
+        }
+
+        .nav-tab-btn > span:first-child {
+          min-width: 0;
+          overflow-wrap: anywhere;
+        }
+
+        .nav-tab-badge {
+          flex: 0 0 auto;
+        }
+
+        .category-pills-bar {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          overflow: visible;
+          scroll-snap-type: none;
+        }
+
+        .category-pill {
+          width: 100%;
+          min-width: 0;
+          display: block;
+          white-space: normal;
+          overflow-wrap: anywhere;
+          text-align: center;
+        }
+
+        .recipe-module-tabs {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 8px;
+        }
+
+        .action-row {
+          width: 100%;
+          min-width: 0;
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .action-row > .btn-primary {
+          width: 100%;
+          min-width: 0;
+          justify-content: center;
           padding-inline: 12px;
+          white-space: normal;
+          overflow-wrap: anywhere;
+        }
+
+        #toggle-form-text,
+        #toggle-form-receita-text {
+          min-width: 0;
+          overflow-wrap: anywhere;
+        }
+
+        .section-heading {
+          align-items: flex-start;
+          flex-wrap: wrap;
+        }
+
+        .section-heading > :first-child {
+          min-width: 0;
+          flex: 1 1 100%;
+        }
+
+        .items-count-badge {
+          max-width: 100%;
+          margin-left: auto;
+          overflow-wrap: anywhere;
         }
 
         .bakery-badge-strip {
-          padding-inline: 12px;
+          min-width: 0;
+          flex-wrap: wrap;
+        }
+      }
+
+      @media (max-width: 390px) {
+        .app-content {
+          padding-inline: 10px;
+        }
+
+        .top-navbar {
+          gap: 6px;
+          min-height: 64px;
+          padding-inline: 10px;
+        }
+
+        .bakery-badge-strip {
+          padding-inline: 10px;
           font-size: 11px;
         }
 
@@ -3139,17 +3438,18 @@
         }
 
         .user-name {
-          max-width: 145px;
-          font-size: 14px;
+          max-width: 118px;
+          font-size: 13px;
         }
 
         .btn-signout {
           min-height: 42px;
-          padding-inline: 10px;
+          padding-inline: 9px;
         }
 
         .metrics-card {
-          padding: 16px 14px;
+          gap: 10px;
+          padding: 14px 12px;
         }
 
         .metric-label {
@@ -3160,12 +3460,285 @@
           font-size: 10px;
         }
 
+        .metric-value {
+          font-size: 19px;
+        }
+
         .receita-metrics-grid {
           grid-template-columns: 1fr 1fr;
         }
 
         .receita-metric-box:last-child {
           grid-column: 1 / -1;
+        }
+
+        .card-form,
+        .insumo-card,
+        .receita-card,
+        .production-record {
+          padding: 14px 12px;
+        }
+
+        .insumo-header-main {
+          gap: 8px;
+        }
+
+        .insumo-icon-box {
+          width: 40px;
+          height: 40px;
+        }
+
+        .insumo-nome,
+        .receita-nome {
+          font-size: 16px;
+        }
+
+        .insumo-values {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 8px;
+        }
+
+        .insumo-unit-badge,
+        .totals-banner-row,
+        .stock-level-card,
+        .recipe-group-heading {
+          flex-wrap: wrap;
+          row-gap: 5px;
+        }
+
+        .unit-badge-price {
+          text-align: right;
+        }
+
+        .section-heading,
+        .action-row,
+        .insumo-footer,
+        .receita-header,
+        .insumo-top {
+          min-width: 0;
+        }
+
+        .section-title {
+          font-size: 18px;
+        }
+
+        .section-subtitle {
+          font-size: 12px;
+        }
+
+        .items-count-badge {
+          max-width: 92px;
+          text-align: right;
+        }
+
+        .app-nav-tabs {
+          margin-inline: -1px;
+        }
+
+        .nav-tab-btn {
+          min-height: 44px;
+          padding-inline: 10px;
+          font-size: 12px;
+        }
+
+        .stock-mode-switch {
+          align-items: flex-start;
+        }
+
+        .stock-mode-label {
+          width: 100%;
+        }
+
+        .stock-mode-button {
+          flex: 1;
+          min-width: 112px;
+        }
+
+        .form-grid-2,
+        .stock-form-fields,
+        .recipe-photo-field {
+          min-width: 0;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        input[type="month"],
+        input[type="email"],
+        input[type="tel"],
+        input[type="password"],
+        input[type="search"],
+        select,
+        textarea {
+          min-height: 48px;
+          font-size: 16px;
+        }
+
+        .auto-calc-preview {
+          gap: 8px;
+        }
+
+        .calc-display {
+          font-size: 20px;
+          overflow-wrap: anywhere;
+        }
+
+        .modal-backdrop {
+          padding: 8px;
+          padding-bottom: max(8px, env(safe-area-inset-bottom));
+        }
+
+        .modal-box,
+        .production-modal-box {
+          max-height: calc(100dvh - 16px);
+          border-radius: 20px;
+        }
+
+        .modal-box {
+          padding: 18px 14px;
+        }
+
+        .module-metrics {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .module-metric-card {
+          padding: 12px;
+        }
+
+        .module-metric-card strong {
+          font-size: 18px;
+          overflow-wrap: anywhere;
+        }
+
+        .module-record-heading,
+        .module-record-meta,
+        .customer-card-heading {
+          align-items: flex-start;
+        }
+
+        .module-record-heading h3,
+        .customer-card-heading h3 {
+          min-width: 0;
+          overflow-wrap: anywhere;
+        }
+
+        .recipe-draft-table,
+        .recipe-group-template-table-wrap table {
+          -webkit-overflow-scrolling: touch;
+        }
+
+        .auth-card {
+          width: 100%;
+          padding-inline: 16px;
+        }
+      }
+
+      @media (max-width: 360px) {
+        .workflow-group-list {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .top-navbar {
+          gap: 4px;
+          padding-inline: 8px;
+        }
+
+        .user-avatar,
+        .user-avatar-placeholder {
+          width: 38px;
+          height: 38px;
+          flex-basis: 38px;
+        }
+
+        .user-name {
+          max-width: 86px;
+          font-size: 12px;
+        }
+
+        .btn-signout {
+          min-height: 44px;
+          padding-inline: 7px;
+          font-size: 12px;
+        }
+
+        .bakery-badge-strip {
+          gap: 5px;
+          padding-inline: 8px;
+        }
+
+        .app-content {
+          padding-inline: 8px;
+        }
+
+        .module-metrics {
+          grid-template-columns: 1fr;
+        }
+
+        .insumo-unit-badge {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .unit-badge-price {
+          text-align: left;
+        }
+      }
+
+      @media (max-width: 280px) {
+        .metrics-card {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      button {
+        min-height: 44px;
+        touch-action: manipulation;
+      }
+
+      button:not(:disabled) {
+        transition:
+          transform 140ms ease,
+          background-color 140ms ease,
+          border-color 140ms ease,
+          color 140ms ease,
+          box-shadow 140ms ease;
+      }
+
+      .category-pill,
+      .stock-mode-button {
+        min-height: 44px;
+      }
+
+      .conversion-settings > summary {
+        min-height: 44px;
+      }
+
+      .card-disclosure > summary {
+        transition: color 140ms ease, background-color 140ms ease;
+      }
+
+      .category-pill:active,
+      .stock-mode-button:active,
+      .nav-tab-btn:active {
+        transform: scale(0.98);
+      }
+
+      .card-disclosure > summary:active {
+        color: var(--wheat-deep);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .category-pill:not(.active):hover,
+        .stock-mode-button:not([aria-pressed="true"]):hover,
+        .nav-tab-btn:not(.active):hover {
+          background-color: #F0F5EF;
+          border-color: #B8CDBA;
+          color: var(--wheat-deep);
+        }
+
+        .card-disclosure > summary:hover {
+          color: var(--wheat-deep);
         }
       }
 
@@ -3177,6 +3750,14 @@
           animation-duration: 0.01ms !important;
           animation-iteration-count: 1 !important;
           transition-duration: 0.01ms !important;
+        }
+      }
+
+      @media (forced-colors: active) {
+        html,
+        body,
+        .app-viewport {
+          forced-color-adjust: none;
         }
       }
     </style>
@@ -3298,40 +3879,59 @@
             <span id="stock-mode-description" class="stock-mode-description">Dados sincronizados da padaria.</span>
           </div>
 
-          <!-- Navegação em Abas do Painel Principal -->
-          <nav class="app-nav-tabs" role="tablist">
-            <button id="tab-nav-insumos" class="nav-tab-btn active" type="button" role="tab" aria-selected="true" aria-controls="view-insumos">
-              <span>📦 Estoque & Insumos</span>
-              <span id="tab-badge-insumos" class="nav-tab-badge">0</span>
-            </button>
-            <button id="tab-nav-fornecedores" class="nav-tab-btn" type="button" role="tab" aria-selected="false" aria-controls="view-fornecedores">
-              <span>🏷️ Fornecedores & preços</span>
-              <span id="tab-badge-fornecedores" class="nav-tab-badge">0</span>
-            </button>
-            <button id="tab-nav-receitas" class="nav-tab-btn" type="button" role="tab" aria-selected="false" aria-controls="view-receitas">
-              <span>🥖 Receitas & Lucro</span>
-              <span id="tab-badge-receitas" class="nav-tab-badge">0</span>
-            </button>
-            <button id="tab-nav-producoes" class="nav-tab-btn" type="button" role="tab" aria-selected="false" aria-controls="view-producoes">
-              <span>🔥 Produção</span>
-              <span id="tab-badge-producoes" class="nav-tab-badge">0</span>
-            </button>
-            <button id="tab-nav-vendas" class="nav-tab-btn" type="button" role="tab" aria-selected="false" aria-controls="view-vendas">
-              <span>💰 Vendas</span>
-              <span id="tab-badge-vendas" class="nav-tab-badge">0</span>
-            </button>
-            <button id="tab-nav-pedidos" class="nav-tab-btn" type="button" role="tab" aria-selected="false" aria-controls="view-pedidos">
-              <span>🧾 Encomendas</span>
-              <span id="tab-badge-pedidos" class="nav-tab-badge">0</span>
-            </button>
-            <button id="tab-nav-clientes" class="nav-tab-btn" type="button" role="tab" aria-selected="false" aria-controls="view-clientes">
-              <span>👥 Clientes</span>
-              <span id="tab-badge-clientes" class="nav-tab-badge">0</span>
-            </button>
-            <button id="tab-nav-financeiro" class="nav-tab-btn" type="button" role="tab" aria-selected="false" aria-controls="view-financeiro">
-              <span>📊 Financeiro</span>
-            </button>
-          </nav>
+          <div id="workflow-group-list" class="workflow-group-list" aria-label="Etapas do sistema">
+            <details class="workflow-group active" data-nav-group="compras" data-default-tab="insumos" open>
+              <summary><span class="workflow-group-icon" aria-hidden="true">📦</span>Compras e estoque</summary>
+              <nav class="app-nav-tabs" role="tablist" aria-label="Módulos de compras e estoque">
+                <button id="tab-nav-insumos" class="nav-tab-btn active" type="button" role="tab" aria-selected="true" aria-controls="view-insumos">
+                  <span>Estoque e insumos</span>
+                  <span id="tab-badge-insumos" class="nav-tab-badge">0</span>
+                </button>
+                <button id="tab-nav-fornecedores" class="nav-tab-btn" type="button" role="tab" aria-selected="false" aria-controls="view-fornecedores">
+                  <span>Fornecedores e preços</span>
+                  <span id="tab-badge-fornecedores" class="nav-tab-badge">0</span>
+                </button>
+              </nav>
+            </details>
+            <details class="workflow-group" data-nav-group="producao" data-default-tab="receitas">
+              <summary><span class="workflow-group-icon" aria-hidden="true">🥖</span>Produção</summary>
+              <nav class="app-nav-tabs" role="tablist" aria-label="Módulos de produção">
+                <button id="tab-nav-receitas" class="nav-tab-btn" type="button" role="tab" aria-selected="false" aria-controls="view-receitas">
+                  <span>Receitas e lucro</span>
+                  <span id="tab-badge-receitas" class="nav-tab-badge">0</span>
+                </button>
+                <button id="tab-nav-producoes" class="nav-tab-btn" type="button" role="tab" aria-selected="false" aria-controls="view-producoes">
+                  <span>Produção</span>
+                  <span id="tab-badge-producoes" class="nav-tab-badge">0</span>
+                </button>
+              </nav>
+            </details>
+            <details class="workflow-group" data-nav-group="comercial" data-default-tab="vendas">
+              <summary><span class="workflow-group-icon" aria-hidden="true">🛍️</span>Vendas e clientes</summary>
+              <nav class="app-nav-tabs" role="tablist" aria-label="Módulos de vendas e clientes">
+                <button id="tab-nav-vendas" class="nav-tab-btn" type="button" role="tab" aria-selected="false" aria-controls="view-vendas">
+                  <span>Vendas</span>
+                  <span id="tab-badge-vendas" class="nav-tab-badge">0</span>
+                </button>
+                <button id="tab-nav-pedidos" class="nav-tab-btn" type="button" role="tab" aria-selected="false" aria-controls="view-pedidos">
+                  <span>Encomendas</span>
+                  <span id="tab-badge-pedidos" class="nav-tab-badge">0</span>
+                </button>
+                <button id="tab-nav-clientes" class="nav-tab-btn" type="button" role="tab" aria-selected="false" aria-controls="view-clientes">
+                  <span>Clientes</span>
+                  <span id="tab-badge-clientes" class="nav-tab-badge">0</span>
+                </button>
+              </nav>
+            </details>
+            <details class="workflow-group" data-nav-group="gestao" data-default-tab="financeiro">
+              <summary><span class="workflow-group-icon" aria-hidden="true">📊</span>Financeiro</summary>
+              <nav class="app-nav-tabs" role="tablist" aria-label="Módulo financeiro">
+                <button id="tab-nav-financeiro" class="nav-tab-btn" type="button" role="tab" aria-selected="false" aria-controls="view-financeiro">
+                  <span>Financeiro e relatórios</span>
+                </button>
+              </nav>
+            </details>
+          </div>
 
           <!-- ================= ABA 1: INSUMOS & EMBALAGENS ================= -->
           <div id="view-insumos">
@@ -3530,9 +4130,9 @@
                   <input
                     id="input-preco"
                     class="has-prefix"
-                    type="number"
-                    step="0.01"
-                    min="0.01"
+                    type="text"
+                    inputmode="decimal"
+                    autocomplete="off"
                     required
                     placeholder="0,00"
                   />
@@ -4995,6 +5595,7 @@
       let activeGroupFilter = 'todos';
       let activeRecipeCategory = 'todos';
       let activeTab = 'insumos';
+      let activeWorkflowGroup = 'compras';
       let itensReceitaEmElaboracao = [];
       let gruposReceitaEmElaboracao = [];
       let grupoReceitaSelecionadoId = '';
@@ -5003,6 +5604,8 @@
       let activeRecipePanel = 'recipes';
       let fotoReceitaDataUrl = null;
       const listasReceitaRecolhidas = new Set();
+      const insumosExpandidos = new Set();
+      const receitasExpandidas = new Set();
 
       // Insumos iniciais de exemplo para a padaria caseira (ingredientes + sacolas + formas)
       const DEMO_SEED_INSUMOS = [
@@ -5175,6 +5778,7 @@
         stockModeDescription: document.getElementById('stock-mode-description'),
         
         // Abas principais
+        workflowGroupList: document.getElementById('workflow-group-list'),
         tabNavInsumos: document.getElementById('tab-nav-insumos'),
         tabNavFornecedores: document.getElementById('tab-nav-fornecedores'),
         tabNavReceitas: document.getElementById('tab-nav-receitas'),
@@ -5505,6 +6109,29 @@
         const q = parseFloat(quantidade);
         if (!q || q <= 0 || isNaN(q) || isNaN(p) || p < 0) return 0;
         return Math.round((p / q) * 10000) / 10000;
+      }
+
+      function normalizarValorDecimal(valor) {
+        if (typeof valor === 'number') return Number.isFinite(valor) ? valor : NaN;
+
+        let texto = String(valor ?? '').trim();
+        if (!texto) return NaN;
+
+        texto = texto
+          .replace(/R\$\s*/gi, '')
+          .replace(/\s/g, '')
+          .replace(/[^\d,.+-]/g, '');
+
+        if (!texto) return NaN;
+
+        if (texto.includes(',') && texto.includes('.')) {
+          texto = texto.replace(/\./g, '').replace(',', '.');
+        } else if (texto.includes(',')) {
+          texto = texto.replace(',', '.');
+        }
+
+        const numero = Number(texto);
+        return Number.isFinite(numero) ? numero : NaN;
       }
 
       function escapeHtml(str) {
@@ -6669,11 +7296,11 @@
       }
 
       function atualizarPreviewCalculo() {
-        const preco = parseFloat(dom.inputPreco.value) || 0;
+        const preco = normalizarValorDecimal(dom.inputPreco.value);
         const qtd = parseFloat(dom.inputQuantidade.value) || 0;
         const unidade = dom.selectUnidade.value || 'kg';
 
-        if (preco > 0 && qtd > 0) {
+        if (Number.isFinite(preco) && preco > 0 && qtd > 0) {
           const custo = calcularCustoUnitario(preco, qtd);
           dom.previewUnitCost.textContent = formatarCustoComUnidade(custo, unidade);
           dom.previewRecipeCost.textContent = calcularEquivalenciaReceita(custo, unidade);
@@ -6728,7 +7355,12 @@
         dom.inputEstoqueMinimo.value = insumo.estoqueMinimo ?? 0;
         atualizarRotulosUnidadeEstoque();
         preencherConversoesDoFormulario(insumo.conversoes);
-        dom.inputPreco.value = insumo.preco ?? '';
+        dom.inputPreco.value = insumo.preco != null
+          ? normalizarValorDecimal(insumo.preco).toLocaleString('pt-BR', {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2
+            })
+          : '';
         dom.formInsumoTitle.textContent = '✏️ Editar Insumo ou Material';
         dom.btnSubmitInsumo.innerHTML = '<span>Salvar alterações</span>';
         dom.btnCancelEditInsumo.classList.remove('hidden');
@@ -6865,7 +7497,7 @@
         const marca = dom.inputMarcaInsumo.value.trim();
         const quantidade = parseFloat(dom.inputQuantidade.value);
         const unidade = dom.selectUnidade.value;
-        const preco = parseFloat(dom.inputPreco.value);
+        const preco = normalizarValorDecimal(dom.inputPreco.value);
         const estoqueAtual = parseFloat(dom.inputEstoqueAtual.value);
         const estoqueMinimo = parseFloat(dom.inputEstoqueMinimo.value);
         const conversoes = obterConversoesDoFormulario();
@@ -7156,43 +7788,65 @@
                 </div>
               </div>
 
-              <!-- Valores da Embalagem -->
-              <div class="insumo-values">
-                <div class="value-item">
-                  <span class="value-caption">Embalagem</span>
-                  <span class="value-text">${item.quantidade} ${item.unidade}</span>
-                </div>
-                <div class="value-item">
-                  <span class="value-caption">Preço Pago</span>
-                  <span class="value-text">${precoFormatado}</span>
-                </div>
-              </div>
+              <details
+                class="card-disclosure"
+                data-card-type="insumo"
+                data-card-id="${escapeHtml(String(item.id))}"
+                ${insumosExpandidos.has(String(item.id)) ? 'open' : ''}
+              >
+                <summary aria-label="Detalhes do insumo ${escapeHtml(item.nome)}">
+                  <span class="card-quick-facts">
+                    <span class="card-quick-stat">
+                      <span>Custo unitário</span>
+                      <strong>${custoFormatado}</strong>
+                    </span>
+                    <span class="card-quick-stat">
+                      <span>Estoque</span>
+                      <strong>${formatarQuantidadeEstoque(estoqueAtual)} ${escapeHtml(item.unidade)} · ${estoqueBaixo ? 'Repor' : 'Em dia'}</strong>
+                    </span>
+                  </span>
+                  <span class="card-disclosure-action">Detalhes</span>
+                </summary>
+                <div class="card-disclosure-content">
+                  <!-- Valores da Embalagem -->
+                  <div class="insumo-values">
+                    <div class="value-item">
+                      <span class="value-caption">Embalagem</span>
+                      <span class="value-text">${item.quantidade} ${item.unidade}</span>
+                    </div>
+                    <div class="value-item">
+                      <span class="value-caption">Preço Pago</span>
+                      <span class="value-text">${precoFormatado}</span>
+                    </div>
+                  </div>
 
-              <div class="stock-level-card ${estoqueBaixo ? 'stock-level-low' : ''}">
-                <div class="stock-level-value">
-                  <span class="value-caption">Estoque atual</span>
-                  <strong>${formatarQuantidadeEstoque(estoqueAtual)} ${escapeHtml(item.unidade)}</strong>
-                </div>
-                <div class="stock-level-value">
-                  <span class="value-caption">Mínimo</span>
-                  <strong>${formatarQuantidadeEstoque(estoqueMinimo)} ${escapeHtml(item.unidade)}</strong>
-                </div>
-                <span class="stock-level-status">${estoqueBaixo ? '⚠ Repor' : '✓ Em dia'}</span>
-              </div>
+                  <div class="stock-level-card ${estoqueBaixo ? 'stock-level-low' : ''}">
+                    <div class="stock-level-value">
+                      <span class="value-caption">Estoque atual</span>
+                      <strong>${formatarQuantidadeEstoque(estoqueAtual)} ${escapeHtml(item.unidade)}</strong>
+                    </div>
+                    <div class="stock-level-value">
+                      <span class="value-caption">Mínimo</span>
+                      <strong>${formatarQuantidadeEstoque(estoqueMinimo)} ${escapeHtml(item.unidade)}</strong>
+                    </div>
+                    <span class="stock-level-status">${estoqueBaixo ? '⚠ Repor' : '✓ Em dia'}</span>
+                  </div>
 
-              <!-- DESTAQUE DO CUSTO UNITÁRIO CALCULADO AUTOMATICAMENTE -->
-              <div class="insumo-unit-badge">
-                <div>
-                  <span class="unit-badge-label">Custo Unitário:</span>
-                  <div class="unit-badge-recipe-sub">${equivalencia}</div>
-                </div>
-                <span class="unit-badge-price">${custoFormatado}</span>
-              </div>
+                  <!-- DESTAQUE DO CUSTO UNITÁRIO CALCULADO AUTOMATICAMENTE -->
+                  <div class="insumo-unit-badge">
+                    <div>
+                      <span class="unit-badge-label">Custo Unitário:</span>
+                      <div class="unit-badge-recipe-sub">${equivalencia}</div>
+                    </div>
+                    <span class="unit-badge-price">${custoFormatado}</span>
+                  </div>
 
-              <div class="insumo-footer">
-                <span>Cadastrado por: <strong>${escapeHtml(item.createdByName || 'Padeiro')}</strong></span>
-                <span>${dataCriacao}</span>
-              </div>
+                  <div class="insumo-footer">
+                    <span>Cadastrado por: <strong>${escapeHtml(item.createdByName || 'Padeiro')}</strong></span>
+                    <span>${dataCriacao}</span>
+                  </div>
+                </div>
+              </details>
             </article>
           `;
         }).join('');
@@ -8811,7 +9465,6 @@
                   <span class="receita-rendimento-badge">🥖 ${rendimentoTexto}</span>
                   <span class="receita-category-badge">${categoriaNome}</span>
                   <h3 class="receita-nome">${escapeHtml(rec.nome)}</h3>
-                  ${rec.descricao ? `<span style="font-size: 12px; color: var(--text-secondary);">${escapeHtml(rec.descricao)}</span>` : ''}
                 </div>
                 <div class="item-card-actions">
                   <button
@@ -8853,6 +9506,31 @@
                 </div>
               </div>
 
+              <details
+                class="card-disclosure"
+                data-card-type="receita"
+                data-card-id="${escapeHtml(String(rec.id))}"
+                ${receitasExpandidas.has(String(rec.id)) ? 'open' : ''}
+              >
+                <summary aria-label="Detalhes da receita ${escapeHtml(rec.nome)}">
+                  <span class="card-quick-facts recipe-card-quick-facts">
+                    <span class="card-quick-stat">
+                      <span>Custo / un.</span>
+                      <strong>${formatarMoeda(rec.custoUnitario, 2)}</strong>
+                    </span>
+                    <span class="card-quick-stat">
+                      <span>Preço de venda</span>
+                      <strong>${formatarMoeda(rec.precoVendaPraticado, 2)}</strong>
+                    </span>
+                    <span class="card-quick-stat">
+                      <span>Lucro / un.</span>
+                      <strong>${formatarMoeda(lucroUn, 2)}</strong>
+                    </span>
+                  </span>
+                  <span class="card-disclosure-action">Detalhes</span>
+                </summary>
+                <div class="card-disclosure-content">
+                  ${rec.descricao ? `<p class="recipe-card-description">${escapeHtml(rec.descricao)}</p>` : ''}
               ${recipePhoto}
               ${technicalSheet}
 
@@ -9002,6 +9680,8 @@
                 <span>Criada por: <strong>${escapeHtml(rec.createdByName || 'Padeiro')}</strong></span>
                 <span>${rec.createdAt ? (new Date(rec.createdAt?.toDate ? rec.createdAt.toDate() : rec.createdAt)).toLocaleDateString('pt-BR') : 'Hoje'}</span>
               </div>
+                </div>
+              </details>
             </article>
           `;
         }).join('');
@@ -10518,20 +11198,27 @@
       function switchTab(tab) {
         activeTab = tab;
         const tabs = [
-          ['insumos', dom.tabNavInsumos, dom.viewInsumos],
-          ['fornecedores', dom.tabNavFornecedores, dom.viewFornecedores],
-          ['receitas', dom.tabNavReceitas, dom.viewReceitas],
-          ['producoes', dom.tabNavProducoes, dom.viewProducoes],
-          ['vendas', dom.tabNavVendas, dom.viewVendas],
-          ['pedidos', dom.tabNavPedidos, dom.viewPedidos],
-          ['clientes', dom.tabNavClientes, dom.viewClientes],
-          ['financeiro', dom.tabNavFinanceiro, dom.viewFinanceiro]
+          ['insumos', dom.tabNavInsumos, dom.viewInsumos, 'compras'],
+          ['fornecedores', dom.tabNavFornecedores, dom.viewFornecedores, 'compras'],
+          ['receitas', dom.tabNavReceitas, dom.viewReceitas, 'producao'],
+          ['producoes', dom.tabNavProducoes, dom.viewProducoes, 'producao'],
+          ['vendas', dom.tabNavVendas, dom.viewVendas, 'comercial'],
+          ['pedidos', dom.tabNavPedidos, dom.viewPedidos, 'comercial'],
+          ['clientes', dom.tabNavClientes, dom.viewClientes, 'comercial'],
+          ['financeiro', dom.tabNavFinanceiro, dom.viewFinanceiro, 'gestao']
         ];
-        tabs.forEach(([name, button, view]) => {
+        activeWorkflowGroup = tabs.find(([name]) => name === tab)?.[3] || 'compras';
+        tabs.forEach(([name, button, view, group]) => {
           const isActive = name === tab;
           button.classList.toggle('active', isActive);
           button.setAttribute('aria-selected', String(isActive));
+          button.hidden = group !== activeWorkflowGroup;
           view.classList.toggle('hidden', !isActive);
+        });
+        dom.workflowGroupList.querySelectorAll('.workflow-group').forEach(group => {
+          const isActive = group.dataset.navGroup === activeWorkflowGroup;
+          group.classList.toggle('active', isActive);
+          group.open = isActive;
         });
 
         if (tab === 'insumos') {
@@ -10628,6 +11315,13 @@
       dom.btnStockModeTest.addEventListener('click', () => alterarModoEstoque(true));
 
       // Navegação por abas
+      dom.workflowGroupList.querySelectorAll('.workflow-group').forEach(group => {
+        group.addEventListener('toggle', () => {
+          if (group.open && group.dataset.navGroup !== activeWorkflowGroup) {
+            switchTab(group.dataset.defaultTab);
+          }
+        });
+      });
       dom.tabNavInsumos.addEventListener('click', () => switchTab('insumos'));
       dom.tabNavFornecedores.addEventListener('click', () => switchTab('fornecedores'));
       dom.tabNavReceitas.addEventListener('click', () => switchTab('receitas'));
@@ -10795,12 +11489,30 @@
       });
 
       dom.inputPreco.addEventListener('input', atualizarPreviewCalculo);
+      dom.inputPreco.addEventListener('blur', () => {
+        const preco = normalizarValorDecimal(dom.inputPreco.value);
+        if (Number.isFinite(preco) && preco > 0) {
+          dom.inputPreco.value = preco.toLocaleString('pt-BR', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          });
+          atualizarPreviewCalculo();
+        }
+      });
       dom.inputQuantidade.addEventListener('input', atualizarPreviewCalculo);
       dom.selectUnidade.addEventListener('change', handleStockUnitChange);
       dom.formInsumo.addEventListener('submit', handleFormSubmit);
       dom.btnCancelEditInsumo.addEventListener('click', cancelarEdicaoInsumo);
 
       // Deleção de insumos
+      dom.insumosContainer.addEventListener('toggle', event => {
+        const disclosure = event.target;
+        if (!(disclosure instanceof HTMLDetailsElement) || disclosure.dataset.cardType !== 'insumo') return;
+        const itemId = disclosure.dataset.cardId;
+        if (!itemId) return;
+        if (disclosure.open) insumosExpandidos.add(itemId);
+        else insumosExpandidos.delete(itemId);
+      }, true);
       dom.insumosContainer.addEventListener('click', (e) => {
         const btnEdit = e.target.closest('[data-edit-id]');
         if (btnEdit) {
@@ -11028,6 +11740,14 @@
       dom.btnCancelEditReceita.addEventListener('click', prepararNovaReceita);
 
       // Delegação de eventos no container de receitas
+      dom.receitasContainer.addEventListener('toggle', event => {
+        const disclosure = event.target;
+        if (!(disclosure instanceof HTMLDetailsElement) || disclosure.dataset.cardType !== 'receita') return;
+        const recipeId = disclosure.dataset.cardId;
+        if (!recipeId) return;
+        if (disclosure.open) receitasExpandidas.add(recipeId);
+        else receitasExpandidas.delete(recipeId);
+      }, true);
       dom.receitasContainer.addEventListener('click', (e) => {
         const listToggle = e.target.closest('[data-recipe-list-toggle]');
         if (listToggle) {
