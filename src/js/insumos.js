@@ -1,4 +1,4 @@
-import { cachedInsumos, cachedReceitas, cachedFornecedores, editingInsumoId, stockFormUnit, isTestStockMode, firestoreDb, currentUser, activeGroupFilter, pendingDeleteId, LOCAL_DEMO_ITEMS_KEY, TEST_ITEMS_KEY, DEMO_SEED_INSUMOS, setActiveGroupFilter, setCachedInsumos, setEditingInsumoId, setPendingDeleteId, setStockFormUnit } from './state.js';
+import { cachedInsumos, cachedReceitas, cachedFornecedores, editingInsumoId, stockFormUnit, isTestStockMode, firestoreDb, currentUser, activeGroupFilter, pendingDeleteId, LOCAL_DEMO_ITEMS_KEY, TEST_ITEMS_KEY, DEMO_SEED_INSUMOS, insumosExpandidos, setActiveGroupFilter, setCachedInsumos, setEditingInsumoId, setPendingDeleteId, setStockFormUnit } from './state.js';
 import { dom } from './dom.js';
 import {
   showToast, calcularCustoUnitario, escapeHtml, formatarMoeda, correspondeBusca, formatarCustoComUnidade, calcularEquivalenciaReceita, preencherConversoesDoFormulario, calcularCustoItemReceita, calcularTotaisReceita, obterCustosIndiretosDaReceita, calcularLucroEPrecificacao, obterConversoesDoFormulario, exibirErrosFormulario, limparErrosFormulario, iniciarEnvio
@@ -534,6 +534,7 @@ export function renderizarInsumos() {
           const estoqueAtual = obterEstoqueAtual(item);
           const estoqueMinimo = Number(item.estoqueMinimo) || 0;
           const estoqueBaixo = isBelowMinimum(item);
+          const itemId = String(item.id);
           const dataCriacao = item.createdAt 
             ? (new Date(item.createdAt?.toDate ? item.createdAt.toDate() : item.createdAt)).toLocaleDateString('pt-BR') 
             : 'Recente';
@@ -583,6 +584,26 @@ export function renderizarInsumos() {
                 </div>
               </div>
 
+              <details
+                class="card-disclosure"
+                data-card-type="insumo"
+                data-card-id="${escapeHtml(itemId)}"
+                ${insumosExpandidos.has(itemId) ? 'open' : ''}
+              >
+                <summary aria-label="Detalhes do insumo ${escapeHtml(item.nome)}">
+                  <span class="card-quick-facts">
+                    <span class="card-quick-stat">
+                      <span>Custo unitário</span>
+                      <strong>${custoFormatado}</strong>
+                    </span>
+                    <span class="card-quick-stat">
+                      <span>Estoque</span>
+                      <strong>${formatarQuantidadeEstoque(estoqueAtual)} ${escapeHtml(item.unidade)} · ${estoqueBaixo ? 'Repor' : 'Em dia'}</strong>
+                    </span>
+                  </span>
+                  <span class="card-disclosure-action">Detalhes</span>
+                </summary>
+                <div class="card-disclosure-content">
               <!-- Valores da Embalagem -->
               <div class="insumo-values">
                 <div class="value-item">
@@ -622,6 +643,8 @@ export function renderizarInsumos() {
                 <span>Cadastrado por: <strong>${escapeHtml(item.createdByName || 'Padeiro')}</strong></span>
                 <span>${dataCriacao}</span>
               </div>
+                </div>
+              </details>
             </article>
           `;
         }).join('');

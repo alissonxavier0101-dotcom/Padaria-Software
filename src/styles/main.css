@@ -5,7 +5,6 @@
 }
 
 html {
-  min-width: 320px;
   min-height: 100%;
   background: var(--color-surface);
   color: var(--color-text-primary);
@@ -25,7 +24,6 @@ html {
 }
 
 body {
-  min-width: 320px;
   min-height: 100vh;
   margin: 0;
   background: var(--color-surface);
@@ -4799,5 +4797,224 @@ input:valid:not(:placeholder-shown) {
   .receita-card {
     box-shadow: none;
     border: 1px solid var(--color-print-border);
+  }
+}
+
+/* Grouped navigation and compact module cards */
+.legacy-nav-tabs {
+  display: none !important;
+}
+
+.workflow-group-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 10px;
+  min-width: 0;
+  margin-bottom: 14px;
+}
+
+.workflow-group {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-card);
+  box-shadow: var(--shadow-sm);
+}
+
+.workflow-group[open] {
+  grid-column: 1 / -1;
+}
+
+.workflow-group > summary {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  font-weight: 700;
+  list-style: none;
+  overflow-wrap: anywhere;
+  touch-action: manipulation;
+}
+
+.workflow-group > summary::-webkit-details-marker,
+.card-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.workflow-group > summary::after {
+  content: '+';
+  margin-left: auto;
+  color: var(--color-text-muted);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.workflow-group[open] > summary::after {
+  content: '−';
+}
+
+.workflow-group.active {
+  border-color: var(--color-green-border-strong);
+}
+
+.workflow-group.active > summary {
+  color: var(--color-green-text);
+}
+
+.workflow-group-icon {
+  flex: 0 0 auto;
+  font-size: 18px;
+}
+
+.workflow-group-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  gap: 6px;
+  padding: 8px;
+  border-top: 1px solid var(--color-border);
+}
+
+.workflow-group .nav-tab-btn {
+  min-width: 0;
+  justify-content: flex-start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.card-disclosure {
+  min-width: 0;
+}
+
+.card-disclosure > summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 8px 0;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  list-style: none;
+  touch-action: manipulation;
+}
+
+.insumo-card .card-disclosure > summary {
+  border-color: var(--color-blue-border);
+  color: var(--color-text-on-accent);
+}
+
+.card-disclosure > summary::after {
+  content: '+';
+  color: var(--color-green-text);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.card-disclosure[open] > summary::after {
+  content: '−';
+}
+
+.card-quick-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  min-width: 0;
+}
+
+.recipe-card-quick-facts {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.card-quick-stat {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.card-quick-stat span {
+  color: var(--color-text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+
+.insumo-card .card-quick-stat span {
+  color: var(--color-text-on-accent-muted);
+}
+
+.card-quick-stat strong {
+  color: var(--color-green-text);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.insumo-card .card-quick-stat strong {
+  color: var(--color-green-on-accent);
+}
+
+.card-disclosure-action {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.insumo-card .card-disclosure-action {
+  color: var(--color-text-on-accent-secondary);
+}
+
+.card-disclosure-content {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.card-disclosure:not([open]) > .card-disclosure-content {
+  display: none;
+}
+
+.recipe-card-description {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 768px) {
+  .bottom-nav {
+    display: none;
+  }
+
+  .workflow-group-tabs {
+    display: grid;
+  }
+
+  .app-content {
+    padding-bottom: 24px;
+  }
+}
+
+@media (max-width: 380px) {
+  .workflow-group-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workflow-group[open] {
+    grid-column: auto;
+  }
+
+  .recipe-card-quick-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

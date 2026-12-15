@@ -15,7 +15,7 @@ import { renderizarClientes, salvarCliente } from './clientes.js';
 import { abrirModalConfig, fecharModalConfig, salvarConfigFirebaseModal } from './firebaseConfigModal.js';
 import { showToast } from './helpers.js';
 import { dom } from './dom.js';
-import { itensGrupoModeloEmEdicao, cachedReceitas, cachedVendas, activeRecipeCategory, grupoReceitaSelecionadoId, listasReceitaRecolhidas, setActiveRecipeCategory, setGrupoReceitaSelecionadoId, setActiveTab, cachedCategoriasReceita } from './state.js';
+import { itensGrupoModeloEmEdicao, cachedReceitas, cachedVendas, activeRecipeCategory, grupoReceitaSelecionadoId, listasReceitaRecolhidas, insumosExpandidos, receitasExpandidas, setActiveRecipeCategory, setGrupoReceitaSelecionadoId, setActiveTab, cachedCategoriasReceita } from './state.js';
 import { ultimaFormaPagamentoDoCliente } from '../utils/formaPagamentoCliente.ts';
 import { contarReceitasPorCategoria } from '../utils/categoriasReceita.ts';
 
@@ -234,6 +234,30 @@ dom.btnLoginGoogle.addEventListener('click', handleLoginGoogle);
       dom.selectUnidade.addEventListener('change', handleStockUnitChange);
       dom.formInsumo.addEventListener('submit', handleFormSubmit);
       dom.btnCancelEditInsumo.addEventListener('click', cancelarEdicaoInsumo);
+
+      dom.workflowGroupList.addEventListener('click', event => {
+        const button = event.target.closest('[data-workflow-tab]');
+        if (button) switchTab(button.dataset.workflowTab);
+      });
+
+      dom.workflowGroupList.addEventListener('toggle', event => {
+        const openedGroup = event.target;
+        if (!(openedGroup instanceof HTMLDetailsElement) || !openedGroup.matches('.workflow-group') || !openedGroup.open) return;
+        dom.workflowGroupList.querySelectorAll('.workflow-group').forEach(group => {
+          const isOpen = group === openedGroup;
+          group.open = isOpen;
+          group.classList.toggle('active', isOpen);
+        });
+      }, true);
+
+      dom.insumosContainer.addEventListener('toggle', event => {
+        const disclosure = event.target;
+        if (!(disclosure instanceof HTMLDetailsElement) || disclosure.dataset.cardType !== 'insumo') return;
+        const itemId = disclosure.dataset.cardId;
+        if (!itemId) return;
+        if (disclosure.open) insumosExpandidos.add(itemId);
+        else insumosExpandidos.delete(itemId);
+      }, true);
 
       // Deleção de insumos
       dom.insumosContainer.addEventListener('click', (e) => {
@@ -476,6 +500,15 @@ dom.btnLoginGoogle.addEventListener('click', handleLoginGoogle);
       dom.btnCancelEditReceita.addEventListener('click', prepararNovaReceita);
 
       // Delegação de eventos no container de receitas
+      dom.receitasContainer.addEventListener('toggle', event => {
+        const disclosure = event.target;
+        if (!(disclosure instanceof HTMLDetailsElement) || disclosure.dataset.cardType !== 'receita') return;
+        const recipeId = disclosure.dataset.cardId;
+        if (!recipeId) return;
+        if (disclosure.open) receitasExpandidas.add(recipeId);
+        else receitasExpandidas.delete(recipeId);
+      }, true);
+
       dom.receitasContainer.addEventListener('click', (e) => {
         const listToggle = e.target.closest('[data-recipe-list-toggle]');
         if (listToggle) {
@@ -666,20 +699,31 @@ dom.btnLoginGoogle.addEventListener('click', handleLoginGoogle);
 export function switchTab(tab) {
   setActiveTab(tab);
   const tabs = [
-    ['insumos', dom.tabNavInsumos, dom.viewInsumos],
-    ['fornecedores', dom.tabNavFornecedores, dom.viewFornecedores],
-    ['receitas', dom.tabNavReceitas, dom.viewReceitas],
-    ['producoes', dom.tabNavProducoes, dom.viewProducoes],
-    ['vendas', dom.tabNavVendas, dom.viewVendas],
-    ['pedidos', dom.tabNavPedidos, dom.viewPedidos],
-    ['clientes', dom.tabNavClientes, dom.viewClientes],
-    ['financeiro', dom.tabNavFinanceiro, dom.viewFinanceiro]
+    ['insumos', dom.tabNavInsumos, dom.viewInsumos, 'compras'],
+    ['fornecedores', dom.tabNavFornecedores, dom.viewFornecedores, 'compras'],
+    ['receitas', dom.tabNavReceitas, dom.viewReceitas, 'producao'],
+    ['producoes', dom.tabNavProducoes, dom.viewProducoes, 'producao'],
+    ['vendas', dom.tabNavVendas, dom.viewVendas, 'comercial'],
+    ['pedidos', dom.tabNavPedidos, dom.viewPedidos, 'comercial'],
+    ['clientes', dom.tabNavClientes, dom.viewClientes, 'comercial'],
+    ['financeiro', dom.tabNavFinanceiro, dom.viewFinanceiro, 'gestao']
   ];
+  const activeWorkflowGroup = tabs.find(([name]) => name === tab)?.[3] || 'compras';
   tabs.forEach(([name, button, view]) => {
     const isActive = name === tab;
     button.classList.toggle('active', isActive);
     button.setAttribute('aria-selected', String(isActive));
     view.classList.toggle('hidden', !isActive);
+  });
+  dom.workflowGroupList.querySelectorAll('.workflow-group').forEach(group => {
+    const isActive = group.dataset.navGroup === activeWorkflowGroup;
+    group.classList.toggle('active', isActive);
+    group.open = isActive;
+  });
+  dom.workflowGroupList.querySelectorAll('[data-workflow-tab]').forEach(button => {
+    const isActive = button.dataset.workflowTab === tab;
+    button.classList.toggle('active', isActive);
+    button.setAttribute('aria-selected', String(isActive));
   });
 
   // Atualizar Bottom Navigation (Mobile)
