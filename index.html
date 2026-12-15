@@ -629,7 +629,7 @@
             </div>
 
             <!-- Botão Expandir / Recolher Formulário de Receita -->
-            <div class="action-row">
+            <div id="recipe-form-actions" class="action-row">
               <button id="btn-toggle-form-receita" class="btn-primary" type="button" aria-expanded="false" aria-controls="form-receita">
                 <span id="toggle-form-receita-icon">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
@@ -1085,7 +1085,7 @@
             <button id="btn-nova-categoria-receita" class="btn-primary" type="button">+ Nova categoria</button>
 
             <!-- Cabeçalho da Listagem de Receitas -->
-            <div class="section-heading">
+            <div id="recipe-list-heading" class="section-heading">
               <h3 class="section-title">Receitas de Pães Cadastradas</h3>
               <span id="receitas-counter" class="items-count-badge" aria-live="polite" aria-atomic="true">0 receitas</span>
             </div>
@@ -1105,8 +1105,6 @@
                 Crie receitas personalizadas combinando seus ingredientes e sacolas/formas para calcular custos e margem de lucro.
               </p>
               <button id="btn-empty-add-receita" class="btn-primary mt-6" type="button">Criar Primeira Receita</button>
-                Criar Primeira Receita
-              </button>
               <button id="btn-empty-clear-filters-receitas" class="btn-secondary hidden" type="button">Limpar filtros</button>
             </div>
             </div>
@@ -1222,7 +1220,7 @@
                 <p class="section-subtitle">Registre produtos, clientes e formas de pagamento.</p>
               </div>
             </div>
-            <div class="module-metrics">
+            <div id="sales-metrics" class="module-metrics">
               <div class="module-metric-card"><span>Vendas registradas</span><strong id="sales-total-count">0</strong></div>
               <div class="module-metric-card"><span>Total recebido</span><strong id="sales-total-value">R$ 0,00</strong></div>
             </div>
@@ -1276,7 +1274,7 @@
               </div>
               <button class="btn-primary" type="submit">Registrar venda</button>
             </form>
-            <div class="section-heading">
+            <div id="sales-history-heading" class="section-heading">
               <h3 class="section-title">Histórico de vendas</h3>
             </div>
             <div id="sales-filters" class="filtro-lista-container"></div>
@@ -1412,7 +1410,7 @@
               </div>
               <button class="btn-primary" type="submit">Cadastrar cliente</button>
             </form>
-            <div class="section-heading">
+            <div id="customers-list-heading" class="section-heading">
               <h3 class="section-title">Clientes cadastrados</h3>
               <span id="customers-counter" class="items-count-badge">0 clientes</span>
             </div>
@@ -1433,7 +1431,7 @@
               </label>
             </div>
 
-            <div class="module-metrics">
+            <div id="finance-summary" class="module-metrics">
               <div class="module-metric-card"><span>Faturamento do mês</span><strong id="finance-revenue">R$ 0,00</strong></div>
               <div class="module-metric-card"><span>Custos dos produtos vendidos</span><strong id="finance-cogs">R$ 0,00</strong></div>
               <div class="module-metric-card"><span>Despesas operacionais</span><strong id="finance-operating-expenses">R$ 0,00</strong></div>
@@ -1441,9 +1439,9 @@
               <div class="module-metric-card"><span>Saldo do fluxo no mês</span><strong id="finance-cash-balance">R$ 0,00</strong></div>
               <div class="module-metric-card"><span>Ponto de equilíbrio mensal</span><strong id="finance-break-even">—</strong><span id="finance-break-even-progress"></span></div>
             </div>
-            <p class="calc-detail">Lucro estimado = vendas − custo dos produtos − despesas operacionais registradas − despesas fixas mensais. Pagamentos de despesas fixas no fluxo de caixa não são descontados novamente. Vendas registradas entram automaticamente no fluxo de caixa.</p>
+            <p id="finance-calculation-note" class="calc-detail">Lucro estimado = vendas − custo dos produtos − despesas operacionais registradas − despesas fixas mensais. Pagamentos de despesas fixas no fluxo de caixa não são descontados novamente. Vendas registradas entram automaticamente no fluxo de caixa.</p>
 
-            <div class="module-metrics">
+            <div id="finance-rankings" class="module-metrics">
               <section class="module-record-card finance-section">
                 <h3>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 8px;"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
@@ -1467,7 +1465,7 @@
               </section>
             </div>
 
-            <section class="finance-section">
+            <section id="finance-cashflow-section" class="finance-section">
               <h3>Fluxo de caixa</h3>
               <form id="form-movimento-financeiro" class="card-form" autocomplete="off" novalidate>
                 <div class="card-header"><h3 class="card-title">Registrar entrada ou saída</h3></div>
@@ -1503,7 +1501,7 @@
                 </div>
                 <button class="btn-primary" type="submit">Registrar movimentação</button>
               </form>
-              <div class="section-heading">
+              <div id="finance-transactions-heading" class="section-heading">
                 <h3 class="section-title">Movimentações do período</h3>
                 <span id="finance-transactions-total" class="items-count-badge">0 registros</span>
               </div>
@@ -1512,8 +1510,8 @@
               <div id="finance-transactions-empty" class="module-empty hidden">Nenhuma movimentação neste período.</div>
             </section>
 
-            <section class="finance-section">
-              <h3>Despesas fixas mensais</h3>
+            <section id="finance-fixed-expenses-section" class="finance-section">
+              <h3 id="finance-fixed-expenses-heading">Despesas fixas mensais</h3>
               <form id="form-despesa-fixa" class="card-form" autocomplete="off" novalidate>
                 <div class="card-header"><h3 class="card-title">Cadastrar despesa fixa</h3></div>
                 <div class="form-grid-2">
