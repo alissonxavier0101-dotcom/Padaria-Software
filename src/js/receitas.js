@@ -1842,7 +1842,7 @@ export function renderizarReceitas() {
               <span class="text-sm font-bold text-green-dark mr-2">R$</span>
               <input
                 type="number"
-                step="0.50"
+                step="any"
                 min="0"
                 value="${(rec.precoVendaPraticado || 0).toFixed(2)}"
                 data-input-price-id="${rec.id}"
