@@ -1521,11 +1521,11 @@ export function renderizarReceitas() {
       : 'Crie receitas personalizadas combinando seus ingredientes e sacolas/formas para calcular custos e margem de lucro.';
     dom.btnEmptyAddReceita.classList.toggle('hidden', possuiFiltros);
     dom.btnEmptyClearFiltersReceitas.classList.toggle('hidden', !possuiFiltros);
-    dom.emptyStateReceitas.classList.remove('hidden');
+    dom.emptyStateReceitas.classList.remove('has-recipes');
     return;
   }
 
-  dom.emptyStateReceitas.classList.add('hidden');
+  dom.emptyStateReceitas.classList.add('has-recipes');
 
   let html = '';
   try {

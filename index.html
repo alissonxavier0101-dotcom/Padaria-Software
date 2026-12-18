@@ -13,6 +13,9 @@
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="/Padaria-Software/favicon.svg" />
     <link rel="alternate icon" href="/Padaria-Software/favicon.svg" />
+    <link rel="shortcut icon" href="/Padaria-Software/favicon.svg" />
+    <link rel="apple-touch-icon" href="/Padaria-Software/favicon.svg" />
+    <meta name="theme-color" content="#0B241B" />
 
     <!-- Google Fonts: Outfit & Fraunces para tipografia artesanal e aconchegante -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -21,6 +24,7 @@
 
     <link rel="stylesheet" href="src/index.css" />
     <link rel="stylesheet" href="src/styles/main.css" />
+    <link rel="stylesheet" href="src/styles/responsive.css" />
   <body>
     <div class="app-viewport">
 
@@ -1100,8 +1104,8 @@
               <!-- Cards de receitas renderizados aqui dinamicamente -->
             </div>
 
-            <!-- Estado Vazio de Receitas -->
-            <div id="empty-state-receitas" class="empty-state hidden">
+            <!-- Estado Vazio de Receitas (visível quando não há receitas) -->
+            <div id="empty-state-receitas" class="empty-state">
               <div class="empty-icon">
                 <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--color-text-muted);"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
               </div>
