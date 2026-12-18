@@ -1103,81 +1103,94 @@ dom.formReceitaTitle.innerHTML = `
 export async function handleFormReceitaSubmit(e) {
   e.preventDefault();
 
-  const nome = dom.inputReceitaNome.value.trim();
-  const primeira = obterPrimeiraCategoria(cachedCategoriasReceita);
-  const categoria = dom.selectCategoriaReceita.value || (primeira?.id ?? 'paes');
-  const rendimento = parseFloat(dom.inputReceitaRendimento.value);
-  const rendimentoUnidade = dom.inputReceitaRendimentoUn.value.trim() || 'pães';
-  const descricao = dom.inputReceitaDescricao.value.trim();
-  const modoPreparo = dom.inputModoPreparo.value.trim();
-  const optionalNumber = input => input.value === '' ? null : Number(input.value);
-  const tempoPreparoMin = optionalNumber(dom.inputTempoPreparo);
-  const tempoFornoMin = optionalNumber(dom.inputTempoForno);
-  const temperaturaFornoC = optionalNumber(dom.inputTemperaturaForno);
-  const margemLucroDesejada = lerValorMoeda(dom.inputMargemLucro) || 100;
-  const precoVendaPraticado = lerValorMoeda(dom.inputPrecoPraticado);
-
-  if (!nome || isNaN(rendimento) || rendimento <= 0) {
-    showToast('Preencha o nome da receita e rendimento válido.');
-    return;
-  }
-
-  if (itensReceitaEmElaboracao.length === 0) {
-    showToast('Adicione pelo menos um ingrediente ou embalagem à receita.');
-    dom.receitaItemInsumo.focus();
-    return;
-  }
-  const custosIndiretos = obterCustosIndiretosDoFormulario();
-  if (custosIndiretos.unidadesPerdidas >= rendimento) {
-    showToast('As perdas devem ser menores que o rendimento da fornada.');
-    dom.inputUnidadesPerdidas.focus();
-    return;
-  }
-
-  const totais = calcularTotaisReceita(itensReceitaEmElaboracao, rendimento, custosIndiretos);
-  const lucroCalc = calcularLucroEPrecificacao(totais.custoUnitario, margemLucroDesejada, precoVendaPraticado);
-  const avisoPreco = lucroCalc.precoAbaixoDoMinimo
-    ? ` Atenção: preço abaixo do mínimo de ${formatarMoeda(lucroCalc.precoMinimo, 2)}.`
-    : '';
-
-  const novaReceita = {
-    nome,
-    categoria,
-    rendimento,
-    rendimentoUnidade,
-    descricao,
-    modoPreparo,
-    tempoPreparoMin,
-    tempoFornoMin,
-    temperaturaFornoC,
-    fotoDataUrl: fotoReceitaDataUrl,
-    itens: itensReceitaEmElaboracao,
-    gruposIngredientes: gruposReceitaEmElaboracao.map(grupo => ({ ...grupo })),
-    custoIngredientes: totais.custoIngredientes,
-    custoEmbalagens: totais.custoEmbalagens,
-    custoTotal: totais.custoTotal,
-    custoUnitario: totais.custoUnitario,
-    custoEnergia: totais.custoEnergia,
-    custoMaoDeObra: totais.custoMaoDeObra,
-    custoAgua: totais.custoAgua,
-    custoIndireto: totais.custoIndireto,
-    valorHoraMaoDeObra: custosIndiretos.valorHoraMaoDeObra,
-    unidadesPerdidas: custosIndiretos.unidadesPerdidas,
-    unidadesVendaveis: totais.unidadesVendaveis,
-    margemLucroDesejada,
-    precoVendaSugerido: lucroCalc.precoSugerido,
-    precoVendaPraticado: lucroCalc.precoFinal,
-    lucroPorUnidade: lucroCalc.lucroPorUnidade
-  };
-  const receitaExistente = editingReceitaId
-    ? cachedReceitas.find(item => item.id === editingReceitaId)
-    : null;
-
   try {
+    // Validação movida para dentro do try/catch para capturar erros de DOM
+    const nome = dom.inputReceitaNome?.value?.trim() ?? '';
+    const primeira = obterPrimeiraCategoria(cachedCategoriasReceita);
+    const categoria = dom.selectCategoriaReceita?.value || (primeira?.id ?? 'paes');
+    const rendimento = parseFloat(dom.inputReceitaRendimento?.value ?? '0');
+    const rendimentoUnidade = dom.inputReceitaRendimentoUn?.value?.trim() || 'pães';
+    const descricao = dom.inputReceitaDescricao?.value?.trim() ?? '';
+    const modoPreparo = dom.inputModoPreparo?.value?.trim() ?? '';
+    const optionalNumber = input => input?.value === '' ? null : Number(input?.value ?? '0');
+    const tempoPreparoMin = optionalNumber(dom.inputTempoPreparo);
+    const tempoFornoMin = optionalNumber(dom.inputTempoForno);
+    const temperaturaFornoC = optionalNumber(dom.inputTemperaturaForno);
+    const margemLucroDesejada = lerValorMoeda(dom.inputMargemLucro) || 100;
+    const precoVendaPraticado = lerValorMoeda(dom.inputPrecoPraticado);
+
+    if (!nome || isNaN(rendimento) || rendimento <= 0) {
+      showToast('Preencha o nome da receita e rendimento válido.');
+      return;
+    }
+
+    if (itensReceitaEmElaboracao.length === 0) {
+      showToast('Adicione pelo menos um ingrediente ou embalagem à receita.');
+      dom.receitaItemInsumo?.focus();
+      return;
+    }
+    const custosIndiretos = obterCustosIndiretosDoFormulario();
+    if (custosIndiretos.unidadesPerdidas >= rendimento) {
+      showToast('As perdas devem ser menores que o rendimento da fornada.');
+      dom.inputUnidadesPerdidas?.focus();
+      return;
+    }
+
+    const totais = calcularTotaisReceita(itensReceitaEmElaboracao, rendimento, custosIndiretos);
+    const lucroCalc = calcularLucroEPrecificacao(totais.custoUnitario, margemLucroDesejada, precoVendaPraticado);
+    const avisoPreco = lucroCalc.precoAbaixoDoMinimo
+      ? ` Atenção: preço abaixo do mínimo de ${formatarMoeda(lucroCalc.precoMinimo, 2)}.`
+      : '';
+
+    const novaReceita = {
+      nome,
+      categoria,
+      rendimento,
+      rendimentoUnidade,
+      descricao,
+      modoPreparo,
+      tempoPreparoMin,
+      tempoFornoMin,
+      temperaturaFornoC,
+      fotoDataUrl: fotoReceitaDataUrl,
+      itens: itensReceitaEmElaboracao,
+      gruposIngredientes: gruposReceitaEmElaboracao.map(grupo => ({ ...grupo })),
+      custoIngredientes: totais.custoIngredientes,
+      custoEmbalagens: totais.custoEmbalagens,
+      custoTotal: totais.custoTotal,
+      custoUnitario: totais.custoUnitario,
+      custoEnergia: totais.custoEnergia,
+      custoMaoDeObra: totais.custoMaoDeObra,
+      custoAgua: totais.custoAgua,
+      custoIndireto: totais.custoIndireto,
+      valorHoraMaoDeObra: custosIndiretos.valorHoraMaoDeObra,
+      unidadesPerdidas: custosIndiretos.unidadesPerdidas,
+      unidadesVendaveis: totais.unidadesVendaveis,
+      margemLucroDesejada,
+      precoVendaSugerido: lucroCalc.precoSugerido,
+      precoVendaPraticado: lucroCalc.precoFinal,
+      lucroPorUnidade: lucroCalc.lucroPorUnidade
+    };
+    const receitaExistente = editingReceitaId
+      ? cachedReceitas.find(item => item.id === editingReceitaId)
+      : null;
+
+    if (!receitaExistente && editingReceitaId) {
+      console.warn('[handleFormReceitaSubmit] Receita sendo editada não encontrada no cache:', editingReceitaId);
+    }
+
     dom.btnSubmitReceita.disabled = true;
     dom.btnSubmitReceita.innerHTML = '<span class="loading-spinner"></span> Salvando Receita...';
 
-    if (!firestoreDb && !isTestStockMode) initFirebase();
+    // Garante Firebase inicializado antes de tentar salvar
+    if (!firestoreDb && !isTestStockMode) {
+      const initOk = initFirebase();
+      if (!initOk) {
+        throw new Error('Falha ao inicializar Firebase. Verifique a configuração.');
+      }
+      // Pequena espera para garantir que firestoreDb esteja setado
+      await new Promise(r => setTimeout(r, 100));
+    }
 
     if (editingReceitaId) {
       const receitaIdAtualizada = editingReceitaId;
