@@ -1103,6 +1103,8 @@ dom.formReceitaTitle.innerHTML = `
 export async function handleFormReceitaSubmit(e) {
   e.preventDefault();
 
+  console.log('[handleFormReceitaSubmit] Iniciando submit...', { editingReceitaId, isTestStockMode, currentUser: currentUser?.uid, firestoreDb: !!firestoreDb });
+
   try {
     // Validação movida para dentro do try/catch para capturar erros de DOM
     const nome = dom.inputReceitaNome?.value?.trim() ?? '';
@@ -1119,20 +1121,25 @@ export async function handleFormReceitaSubmit(e) {
     const margemLucroDesejada = lerValorMoeda(dom.inputMargemLucro) || 100;
     const precoVendaPraticado = lerValorMoeda(dom.inputPrecoPraticado);
 
+    console.log('[handleFormReceitaSubmit] Valores do form:', { nome, categoria, rendimento, rendimentoUnidade, descricao, modoPreparo, margemLucroDesejada, precoVendaPraticado, itensCount: itensReceitaEmElaboracao.length });
+
     if (!nome || isNaN(rendimento) || rendimento <= 0) {
       showToast('Preencha o nome da receita e rendimento válido.');
+      console.log('[handleFormReceitaSubmit] Validação falhou: nome ou rendimento inválido');
       return;
     }
 
     if (itensReceitaEmElaboracao.length === 0) {
       showToast('Adicione pelo menos um ingrediente ou embalagem à receita.');
       dom.receitaItemInsumo?.focus();
+      console.log('[handleFormReceitaSubmit] Validação falhou: sem itens');
       return;
     }
     const custosIndiretos = obterCustosIndiretosDoFormulario();
     if (custosIndiretos.unidadesPerdidas >= rendimento) {
       showToast('As perdas devem ser menores que o rendimento da fornada.');
       dom.inputUnidadesPerdidas?.focus();
+      console.log('[handleFormReceitaSubmit] Validação falhou: perdas >= rendimento');
       return;
     }
 
@@ -1184,6 +1191,7 @@ export async function handleFormReceitaSubmit(e) {
 
     // Garante Firebase inicializado antes de tentar salvar
     if (!firestoreDb && !isTestStockMode) {
+      console.log('[handleFormReceitaSubmit] Inicializando Firebase...');
       const initOk = initFirebase();
       if (!initOk) {
         throw new Error('Falha ao inicializar Firebase. Verifique a configuração.');
@@ -1191,8 +1199,10 @@ export async function handleFormReceitaSubmit(e) {
       // Pequena espera para garantir que firestoreDb esteja setado
       await new Promise(r => setTimeout(r, 100));
     }
+    console.log('[handleFormReceitaSubmit] Firebase status:', { firestoreDb: !!firestoreDb, isTestStockMode });
 
     if (editingReceitaId) {
+      console.log('[handleFormReceitaSubmit] Editando receita existente:', editingReceitaId);
       const receitaIdAtualizada = editingReceitaId;
       const atualizacoes = { ...novaReceita, updatedAt: serverTimestamp() };
       if (firestoreDb && !isTestStockMode && !receitaIdAtualizada.startsWith('local-') && !receitaIdAtualizada.startsWith('demo-')) {
@@ -1205,10 +1215,12 @@ export async function handleFormReceitaSubmit(e) {
       renderizarReceitas();
       atualizarSelectProdutos();
       const falhas = await atualizarReceitasDependentes(receitaIdAtualizada);
+      console.log('[handleFormReceitaSubmit] Receita atualizada com sucesso, falhas:', falhas);
       showToast(falhas
         ? `Receita atualizada; houve falha ao recalcular ${falhas} dependência(s).`
         : `Receita "${nome}" atualizada com sucesso!${avisoPreco}`);
     } else {
+      console.log('[handleFormReceitaSubmit] Criando nova receita');
       const receitaComMetadados = {
         ...novaReceita,
         createdBy: currentUser?.uid || 'anon',
@@ -1218,6 +1230,7 @@ export async function handleFormReceitaSubmit(e) {
       };
       if (firestoreDb && !isTestStockMode) {
         await addDoc(collection(firestoreDb, 'receitas'), receitaComMetadados);
+        console.log('[handleFormReceitaSubmit] Nova receita salva no Firestore');
         showToast(`Receita "${nome}" gravada no Firestore com sucesso!${avisoPreco}`);
       } else {
         cachedReceitas.unshift({
@@ -1228,13 +1241,15 @@ export async function handleFormReceitaSubmit(e) {
         salvarDadosReceitasLocais();
         renderizarReceitas();
         atualizarSelectProdutos();
+        console.log('[handleFormReceitaSubmit] Nova receita salva localmente');
         showToast(`Receita "${nome}" salva localmente.${avisoPreco}`);
       }
     }
 
+    console.log('[handleFormReceitaSubmit] Preparando nova receita (limpando formulário)');
     prepararNovaReceita();
   } catch (err) {
-    console.error('Erro ao salvar receita:', err);
+    console.error('[handleFormReceitaSubmit] Erro ao salvar receita:', err);
     showToast('Erro ao salvar receita: ' + (err.message || 'Tente novamente'));
   } finally {
     dom.btnSubmitReceita.disabled = false;
