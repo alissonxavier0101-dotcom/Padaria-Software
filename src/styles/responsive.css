@@ -561,6 +561,17 @@ textarea:disabled {
   padding-right: var(--space-10);
 }
 
+/* Override main.css input[type="search"] rule which has higher specificity */
+input[type="search"].search-input {
+  padding-left: 40px !important;
+  padding-right: var(--space-10) !important;
+  height: auto;
+  min-height: var(--touch-target);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-sm);
+  font-size: var(--text-base);
+}
+
 .btn-clear-search {
   position: absolute;
   right: var(--space-2);
@@ -2036,20 +2047,22 @@ textarea:disabled {
   width: 100%;
 }
 
-/* Category pills - horizontal scroll on mobile */
-.category-pills-bar {
-  display: flex;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  gap: var(--space-2);
-  padding-bottom: var(--space-2);
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
-  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
-}
+/* Category pills - horizontal scroll on mobile only */
+@media (max-width: 767px) {
+  .category-pills-bar {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: var(--space-2);
+    padding-bottom: var(--space-2);
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
 
-.category-pill {
-  flex-shrink: 0;
+  .category-pill {
+    flex-shrink: 0;
+  }
 }
 
 /* Modal - ensure it fits on mobile */
