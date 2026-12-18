@@ -555,7 +555,7 @@
               <span id="suppliers-counter" class="items-count-badge">0 fornecedores</span>
             </div>
 
-            <form id="form-fornecedor" class="card-form" autocomplete="off">
+            <form id="form-fornecedor" class="card-form" autocomplete="off" novalidate>
               <div class="card-header">
                 <h3 id="supplier-form-title" class="card-title">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle; margin-right: 8px;"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
@@ -566,11 +566,12 @@
               <div class="form-grid-2">
                 <div class="form-group">
                   <label for="input-nome-fornecedor" class="form-label">Nome do fornecedor <span class="req">*</span></label>
-                  <input id="input-nome-fornecedor" type="text" required maxlength="100" placeholder="Ex: Moinho Santa Clara" />
+                  <input id="input-nome-fornecedor" type="text" required minlength="2" maxlength="100" placeholder="Ex: Moinho Santa Clara" aria-describedby="nome-fornecedor-help" />
+                  <span id="nome-fornecedor-help" class="form-hint hidden">Mínimo 2 caracteres</span>
                 </div>
                 <div class="form-group">
                   <label for="input-telefone-fornecedor" class="form-label">Telefone / WhatsApp</label>
-                  <input id="input-telefone-fornecedor" type="tel" maxlength="40" placeholder="Ex: (11) 99999-9999" />
+                  <input id="input-telefone-fornecedor" type="tel" maxlength="40" placeholder="Ex: (11) 99999-9999" pattern="^[\d\s\(\)\-\+]{8,}$" title="Formato: (11) 99999-9999 ou 11999999999" />
                 </div>
               </div>
               <div class="form-grid-2">
@@ -1122,7 +1123,7 @@
                 <span id="recipe-groups-counter" class="items-count-badge">0 grupos</span>
               </div>
 
-              <form id="form-recipe-group-template" class="card-form" autocomplete="off">
+              <form id="form-recipe-group-template" class="card-form" autocomplete="off" novalidate>
                 <div class="card-header">
                   <h3 id="recipe-group-template-form-title" class="card-title">Cadastrar grupo de ingredientes</h3>
                   <span class="calc-detail">Inclua ingredientes, embalagens ou outros materiais do estoque.</span>
@@ -1130,7 +1131,8 @@
                 <div class="form-grid-2">
                   <div class="form-group">
                     <label class="form-label" for="recipe-group-template-name">Nome do grupo <span class="req">*</span></label>
-                    <input id="recipe-group-template-name" type="text" maxlength="60" required placeholder="Ex: Massa base para pão salgado" />
+                    <input id="recipe-group-template-name" type="text" maxlength="60" minlength="2" required placeholder="Ex: Massa base para pão salgado" aria-describedby="grupo-nome-help" />
+                    <span id="grupo-nome-help" class="form-hint hidden">Mínimo 2 caracteres, máximo 60</span>
                   </div>
                   <div class="form-group">
                     <label class="form-label" for="recipe-group-template-description">Descrição (opcional)</label>

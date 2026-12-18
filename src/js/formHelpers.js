@@ -400,3 +400,165 @@ export function restaurarSelecoesDiferidas(selecionacoesDiferidas) {
     input.addEventListener('change', () => lembrarValorCampo(input, chave), { once: false });
   }
 }
+
+/* ------------------------------------------------------------------ */
+/*  Validação de formulários (HTML5 + custom)                         */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Mensagens de erro customizadas para validação nativa
+ */
+const MENSAGENS_VALIDACAO = {
+  valueMissing: (campo) => `${obterLabel(campo)} é obrigatório.`,
+  typeMismatch: (campo) => {
+    if (campo.type === 'email') return 'E-mail inválido.';
+    if (campo.type === 'url') return 'URL inválida.';
+    return 'Formato inválido.';
+  },
+  tooShort: (campo) => `${obterLabel(campo)} deve ter pelo menos ${campo.minLength} caracteres.`,
+  tooLong: (campo) => `${obterLabel(campo)} deve ter no máximo ${campo.maxLength} caracteres.`,
+  rangeUnderflow: (campo) => `${obterLabel(campo)} deve ser maior ou igual a ${campo.min}.`,
+  rangeOverflow: (campo) => `${obterLabel(campo)} deve ser menor ou igual a ${campo.max}.`,
+  stepMismatch: (campo) => `${obterLabel(campo)} deve ser um valor válido (passo: ${campo.step}).`,
+  patternMismatch: (campo) => `${obterLabel(campo)} não corresponde ao formato esperado.`,
+  badInput: (campo) => `${obterLabel(campo)} contém valor inválido.`,
+};
+
+function obterLabel(campo) {
+  const label = campo.labels?.[0];
+  if (label) {
+    // Remove asterisco e espaços extras
+    return label.textContent.replace(/\s*\*$/, '').trim();
+  }
+  const ariaLabel = campo.getAttribute('aria-label');
+  if (ariaLabel) return ariaLabel;
+  const placeholder = campo.getAttribute('placeholder');
+  if (placeholder) return placeholder;
+  return 'Campo';
+}
+
+/**
+ * Valida um formulário e mostra mensagens de erro nativas do navegador
+ * Retorna true se válido, false se inválido
+ */
+export function validarFormulario(form) {
+  if (!form) return true;
+
+  // Remove mensagens de erro anteriores
+  limparErrosFormulario(form);
+
+  // Verifica validade nativa
+  if (!form.checkValidity()) {
+    // reportValidity mostra a bolha do navegador no primeiro campo inválido
+    form.reportValidity();
+    return false;
+  }
+
+  return true;
+}
+
+/**
+ * Adiciona validação em tempo real (no blur/input) a todos os campos do formulário
+ */
+export function configurarValidacaoTempoReal(form) {
+  if (!form) return;
+
+  const campos = form.querySelectorAll('input, select, textarea');
+  for (const campo of campos) {
+    // Mostra erro ao sair do campo (blur)
+    campo.addEventListener('blur', () => {
+      if (!campo.checkValidity()) {
+        mostrarErroCampo(campo);
+      } else {
+        limparErroCampo(campo);
+      }
+    }, { passive: true });
+
+    // Limpa erro ao digitar (input)
+    campo.addEventListener('input', () => {
+      if (campo.checkValidity()) {
+        limparErroCampo(campo);
+      }
+    }, { passive: true });
+  }
+}
+
+/**
+ * Mostra erro customizado para um campo
+ */
+export function mostrarErroCampo(campo) {
+  if (!campo || campo.checkValidity()) return;
+
+  limparErroCampo(campo);
+
+  const validity = campo.validity;
+  let mensagem = 'Valor inválido.';
+
+  // Encontra a primeira violação
+  for (const [chave, fn] of Object.entries(MENSAGENS_VALIDACAO)) {
+    if (validity[chave]) {
+      mensagem = fn(campo);
+      break;
+    }
+  }
+
+  campo.classList.add('input-invalid');
+  campo.setAttribute('aria-invalid', 'true');
+
+  const container = campo.closest('.form-group') || campo.parentElement;
+  if (container) {
+    const erro = document.createElement('div');
+    erro.className = 'field-error';
+    erro.dataset.errorFor = campo.id;
+    erro.textContent = mensagem;
+    erro.style.cssText = 'color: var(--color-red); font-size: 0.8rem; margin-top: 4px; display: flex; align-items: center; gap: 4px;';
+    erro.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg> ${mensagem}`;
+    container.appendChild(erro);
+
+    campo.setAttribute('aria-describedby', `erro-${campo.id}`);
+    erro.id = `erro-${campo.id}`;
+  }
+}
+
+/**
+ * Limpa erro de um campo específico
+ */
+export function limparErroCampo(campo) {
+  if (!campo) return;
+  campo.classList.remove('input-invalid');
+  campo.removeAttribute('aria-invalid');
+  campo.removeAttribute('aria-describedby');
+
+  const container = campo.closest('.form-group') || campo.parentElement;
+  if (!container || !campo.id) return;
+  const erro = container.querySelector(`.field-error[data-error-for="${campo.id}"]`);
+  if (erro) erro.remove();
+}
+
+/**
+ * Limpa todos os erros de um formulário
+ */
+export function limparErrosFormulario(form) {
+  if (!form) return;
+  form.querySelectorAll('.field-error').forEach(el => el.remove());
+  form.querySelectorAll('.input-invalid').forEach(campo => {
+    campo.classList.remove('input-invalid');
+    campo.removeAttribute('aria-invalid');
+    campo.removeAttribute('aria-describedby');
+  });
+}
+
+/**
+ * Wrapper para submit de formulários com novalidate
+ * Usa: form.addEventListener('submit', wrapSubmitComValidacao(handler))
+ */
+export function wrapSubmitComValidacao(handler) {
+  return function(event) {
+    const form = event.target;
+    if (!validarFormulario(form)) {
+      event.preventDefault();
+      return;
+    }
+    return handler.call(this, event);
+  };
+}
