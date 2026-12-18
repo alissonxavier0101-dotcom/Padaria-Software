@@ -1105,10 +1105,11 @@ export async function handleFormReceitaSubmit(e) {
 
   console.log('[handleFormReceitaSubmit] Iniciando submit...', { editingReceitaId, isTestStockMode, currentUser: currentUser?.uid, firestoreDb: !!firestoreDb });
 
-  // Verifica validade nativa do formulário (HTML5 validation)
+  // Verifica validade nativa do formulário (HTML5 validation) - sem UI do navegador
   const form = e.target;
-  if (form && !form.reportValidity()) {
+  if (form && !form.checkValidity()) {
     console.log('[handleFormReceitaSubmit] Formulário inválido segundo validação nativa do navegador');
+    form.reportValidity(); // Mostra UI do navegador apenas se inválido
     return;
   }
 
