@@ -1105,6 +1105,13 @@ export async function handleFormReceitaSubmit(e) {
 
   console.log('[handleFormReceitaSubmit] Iniciando submit...', { editingReceitaId, isTestStockMode, currentUser: currentUser?.uid, firestoreDb: !!firestoreDb });
 
+  // Verifica validade nativa do formulário (HTML5 validation)
+  const form = e.target;
+  if (form && !form.reportValidity()) {
+    console.log('[handleFormReceitaSubmit] Formulário inválido segundo validação nativa do navegador');
+    return;
+  }
+
   try {
     // Validação movida para dentro do try/catch para capturar erros de DOM
     const nome = dom.inputReceitaNome?.value?.trim() ?? '';
@@ -1835,9 +1842,10 @@ export function renderizarReceitas() {
               <input
                 type="number"
                 step="0.50"
-                min="0.10"
+                min="0"
                 value="${(rec.precoVendaPraticado || 0).toFixed(2)}"
                 data-input-price-id="${rec.id}"
+                name="preco-praticado-${rec.id}"
                 aria-label="Preço de venda praticado"
               />
             </div>
