@@ -25,6 +25,7 @@
     <link rel="stylesheet" href="src/index.css" />
     <link rel="stylesheet" href="src/styles/main.css" />
     <link rel="stylesheet" href="src/styles/responsive.css" />
+  </head>
   <body>
     <div class="app-viewport">
 
@@ -847,8 +848,6 @@
                 <!-- Seletor de Insumo Cadastrado -->
                 <div class="form-group">
                   <label for="receita-item-busca" class="form-label text-sm">Escolha a Matéria-Prima ou Embalagem:</label>
-                    Escolha a Matéria-Prima ou Embalagem:
-                  </label>
                   <input
                     id="receita-item-busca"
                     type="search"
@@ -859,7 +858,7 @@
                     placeholder="Digite para buscar um material..."
                     autocomplete="off"
                   />
-                  <div id="receita-item-resultados" class="hidden" role="listbox" aria-label="Materiais disponíveis" class="max-h-56 overflow-y-auto border border-border rounded-lg bg-card mt-2">
+                  <div id="receita-item-resultados" class="hidden max-h-56 overflow-y-auto border border-border rounded-lg bg-card mt-2" role="listbox" aria-label="Materiais disponíveis"></div>
                   <select id="receita-item-insumo" class="hidden" aria-hidden="true" tabindex="-1">
                     <option value="">Selecione um insumo cadastrado...</option>
                   </select>
@@ -869,8 +868,6 @@
                 <div class="form-grid-2">
                   <div class="form-group">
                     <label for="receita-item-quantidade" class="form-label text-sm">Quantidade Usada:</label>
-                      Quantidade Usada:
-                    </label>
                     <input
                       id="receita-item-quantidade"
                       type="number"
@@ -881,8 +878,6 @@
                   </div>
                   <div class="form-group">
                     <label for="receita-item-unidade" class="form-label text-sm">Unidade Usada:</label>
-                      Unidade Usada:
-                    </label>
                     <select id="receita-item-unidade">
                       <option value="g" selected>g (Gramas)</option>
                       <option value="kg">kg (Quilos)</option>
@@ -1586,8 +1581,6 @@
 
           <div class="form-group">
             <label for="select-modal-add-insumo" class="form-label text-sm">Matéria-prima, embalagem ou receita-base:</label>
-              Matéria-prima, embalagem ou receita-base:
-            </label>
             <select id="select-modal-add-insumo" class="text-sm">
               <option value="">Selecione...</option>
             </select>
@@ -1596,14 +1589,10 @@
           <div class="form-grid-2">
             <div class="form-group">
               <label for="input-modal-add-qtd" class="form-label text-sm">Quantidade:</label>
-                Quantidade:
-              </label>
               <input id="input-modal-add-qtd" type="number" step="any" min="0.001" placeholder="Ex: 200 ou 1" class="text-sm" />
             </div>
             <div class="form-group">
               <label for="select-modal-add-un" class="form-label text-sm">Unidade:</label>
-                Unidade:
-              </label>
               <select id="select-modal-add-un" class="text-sm">
                 <option value="g">g (Gramas)</option>
                 <option value="kg">kg (Quilos)</option>
@@ -1642,7 +1631,6 @@
           </div>
         </div>
       </div>
-      </section>
 
       <!-- ================= MODAL DE CONFIRMAÇÃO DE EXCLUSÃO ================= -->
       <div id="delete-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-delete-title">
