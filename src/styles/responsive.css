@@ -557,12 +557,6 @@ textarea:disabled {
 
 .search-input {
   width: 100%;
-  padding-left: 40px;
-  padding-right: var(--space-10);
-}
-
-/* Override main.css input[type="search"] rule which has higher specificity */
-input[type="search"].search-input {
   padding-left: 40px !important;
   padding-right: var(--space-10) !important;
   height: auto;
@@ -570,6 +564,13 @@ input[type="search"].search-input {
   border-radius: var(--radius-full);
   box-shadow: var(--shadow-sm);
   font-size: var(--text-base);
+}
+
+/* Override main.css input[type="search"] and input[type="text"] rules which have higher specificity */
+input[type="search"].search-input,
+input[type="text"].search-input {
+  padding-left: 40px !important;
+  padding-right: var(--space-10) !important;
 }
 
 .btn-clear-search {
