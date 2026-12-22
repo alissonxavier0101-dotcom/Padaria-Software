@@ -240,6 +240,8 @@ function InsumoFormModal({ open, onClose, initialData, fornecedores, insumos, on
             showSearch
             placeholder="Selecione ou cadastre um fornecedor..."
             allowClear
+            filterOption={false}
+            notFoundContent={<span style={{ color: 'var(--ant-text-tertiary)' }}>Nenhum fornecedor encontrado — use o botão abaixo para cadastrar</span>}
             dropdownRender={(menu) => (
               <>
                 {menu}
@@ -248,7 +250,11 @@ function InsumoFormModal({ open, onClose, initialData, fornecedores, insumos, on
                     type="dashed"
                     block
                     icon={<PlusOutlined />}
-                    onClick={() => setShowCreateSupplier(true)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      e.preventDefault();
+                      setShowCreateSupplier(true);
+                    }}
                   >
                     + Cadastrar novo fornecedor
                   </Button>
@@ -261,8 +267,10 @@ function InsumoFormModal({ open, onClose, initialData, fornecedores, insumos, on
         <Form.Item name="packageQty" label="Qtd. da Embalagem" rules={[
           { required: true, message: 'Informe uma quantidade de embalagem válida.' },
           ({ getFieldValue }: { getFieldValue: (name: string) => unknown }) => {
-            const err = validarValorPositivo(getFieldValue('packageQty'), 'quantidade da embalagem');
-            return err ? Promise.reject(err) : Promise.resolve();
+            const value = getFieldValue('packageQty');
+            if (value === undefined || value === null || value === '') return Promise.resolve();
+            const err = validarValorPositivo(value, 'quantidade da embalagem');
+            return err ? Promise.reject(new Error(err)) : Promise.resolve();
           }
         ] as any}>
           <BrazilianInputNumber min={0.001} step={0.001} style={{ width: '100%' }} inputMode="decimal" placeholder="Ex: 5, 500 ou 100" />
@@ -278,8 +286,10 @@ function InsumoFormModal({ open, onClose, initialData, fornecedores, insumos, on
         <Form.Item name="stock" label="Quantidade Atual em Estoque" rules={[
           { required: true, message: 'Informe um estoque válido.' },
           ({ getFieldValue }: { getFieldValue: (name: string) => unknown }) => {
-            const err = validarValorNaoNegativo(getFieldValue('stock'), 'estoque atual');
-            return err ? Promise.reject(err) : Promise.resolve();
+            const value = getFieldValue('stock');
+            if (value === undefined || value === null || value === '') return Promise.resolve();
+            const err = validarValorNaoNegativo(value, 'estoque atual');
+            return err ? Promise.reject(new Error(err)) : Promise.resolve();
           }
         ] as any}>
           <BrazilianInputNumber min={0} step={0.001} style={{ width: '100%' }} inputMode="decimal" placeholder="Ex: 5" />
@@ -288,8 +298,10 @@ function InsumoFormModal({ open, onClose, initialData, fornecedores, insumos, on
         <Form.Item name="minStock" label="Estoque Mínimo para Alerta" rules={[
           { required: true, message: 'Informe um estoque mínimo válido.' },
           ({ getFieldValue }: { getFieldValue: (name: string) => unknown }) => {
-            const err = validarValorNaoNegativo(getFieldValue('minStock'), 'estoque mínimo');
-            return err ? Promise.reject(err) : Promise.resolve();
+            const value = getFieldValue('minStock');
+            if (value === undefined || value === null || value === '') return Promise.resolve();
+            const err = validarValorNaoNegativo(value, 'estoque mínimo');
+            return err ? Promise.reject(new Error(err)) : Promise.resolve();
           }
         ] as any}>
           <BrazilianInputNumber min={0} step={0.001} style={{ width: '100%' }} inputMode="decimal" placeholder="Ex: 1" />
@@ -298,8 +310,10 @@ function InsumoFormModal({ open, onClose, initialData, fornecedores, insumos, on
         <Form.Item name="price" label="Preço Pago Total (R$)" rules={[
           { required: true, message: 'Informe um preço maior que zero.' },
           ({ getFieldValue }: { getFieldValue: (name: string) => unknown }) => {
-            const err = validarValorPositivo(getFieldValue('price'), 'preço');
-            return err ? Promise.reject(err) : Promise.resolve();
+            const value = getFieldValue('price');
+            if (value === undefined || value === null || value === '') return Promise.resolve();
+            const err = validarValorPositivo(value, 'preço');
+            return err ? Promise.reject(new Error(err)) : Promise.resolve();
           }
         ] as any}>
           <BrazilianInputNumber min={0.01} step={0.01} precision={2} prefix="R$" style={{ width: '100%' }} inputMode="decimal" placeholder="0,00" />

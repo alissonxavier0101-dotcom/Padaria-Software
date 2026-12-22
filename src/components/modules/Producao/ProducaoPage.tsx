@@ -67,6 +67,8 @@ import {
   validarOpcao,
   validarProducao,
   validarTextoTamanho,
+  validarDataISO,
+  validarDataNaoFutura,
   FORMAS_PAGAMENTO,
   STATUS_VENDA,
 } from '../../../utils/validation';
@@ -345,8 +347,17 @@ function ProducaoCreateModal({
           <Col xs={24} sm={8}>
             <Form.Item
               name="data"
-              label="Data da produção"
-              rules={[{ required: true, message: 'Informe a data.' }]}
+              label="Data da produ��ǜo"
+              rules={[
+                { required: true, message: 'Informe a data.' },
+                ({ getFieldValue }: { getFieldValue: (name: string) => any }) => {
+                  const value = getFieldValue('data');
+                  if (!value) return Promise.resolve();
+                  const dateStr = value ? formatDayjs(value, 'YYYY-MM-DD') : '';
+                  const err = validarDataNaoFutura(dateStr, todayISO(), 'data da produ��ǜo');
+                  return err ? Promise.reject(new Error(err)) : Promise.resolve();
+                }
+              ] as any}
             >
               <DatePicker
                 format="DD/MM/YYYY"
@@ -662,6 +673,15 @@ function ProducaoEditModal({
     </ModalWrapper>
   );
 }
+
+const formatDayjs = (d: any, fmt?: string): string => {
+  if (!d) return '';
+  if (typeof d.format === 'function') {
+    const result = d.format(fmt);
+    return typeof result === 'string' ? result : String(result);
+  }
+  return '';
+};
 
 export default function ProducaoPage() {
   const { data: producoes, loading, error, refresh } = useProducoes();

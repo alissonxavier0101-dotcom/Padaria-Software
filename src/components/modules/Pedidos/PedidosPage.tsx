@@ -44,7 +44,9 @@ import {
   STATUS_PEDIDO_OPTIONS,
   formatDateBR,
 } from '../../../utils/format';
-import { validarPedido } from '../../../utils/validation';
+import { validarPedido, validarDataISO } from '../../../utils/validation';
+
+
 import { correspondeBusca } from '../../../utils/search';
 
 interface PedidoFormValues {
@@ -202,9 +204,23 @@ function PedidoCreateModal({
             <Form.Item
               name="dataEntrega"
               label="Data de entrega"
-              rules={[{ required: true, message: 'Informe a data de entrega.' }]}
+              rules={[
+                { required: true, message: 'Informe a data de entrega.' },
+                ({ getFieldValue }: { getFieldValue: (name: string) => any }) => {
+                  const value = getFieldValue('dataEntrega');
+                  if (!value) return Promise.resolve();
+                  const dateStr = value ? formatDayjs(value, 'YYYY-MM-DD') : '';
+                  const err = validarDataISO(dateStr, 'data de entrega');
+                  return err ? Promise.reject(new Error(err)) : Promise.resolve();
+                }
+              ] as any}
             >
-              <DatePicker format="DD/MM/YYYY" style={{ width: '100%' }} allowClear={false} />
+              <DatePicker
+                format="DD/MM/YYYY"
+                style={{ width: '100%' }}
+                allowClear={false}
+                disabledDate={(current) => current && current.isBefore(dayjs(), 'day')}
+              />
             </Form.Item>
           </Col>
           <Col xs={24} sm={8}>
@@ -234,6 +250,15 @@ function PedidoCreateModal({
     </ModalWrapper>
   );
 }
+
+const formatDayjs = (d: any, fmt?: string): string => {
+  if (!d) return '';
+  if (typeof d.format === 'function') {
+    const result = d.format(fmt);
+    return typeof result === 'string' ? result : String(result);
+  }
+  return '';
+};
 
 export default function PedidosPage() {
   const { data: pedidos, loading, error, refresh } = usePedidos();

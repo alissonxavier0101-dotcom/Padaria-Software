@@ -48,7 +48,10 @@ import {
   round2,
   todayISO,
 } from '../../../utils/format';
+import { validarDataISO, validarDataNaoFutura } from '../../../utils/validation';
 import { formatarMoeda } from '../../../utils/costCalculator';
+
+
 import { obterCustosInsumosProduto } from '../../../utils/adapters';
 import { validarEdicaoVenda, validarVenda } from '../../../utils/validation';
 import { correspondeBusca } from '../../../utils/search';
@@ -253,9 +256,23 @@ function VendaCreateModal({
             <Form.Item
               name="data"
               label="Data"
-              rules={[{ required: true, message: 'Informe a data.' }]}
+              rules={[
+                { required: true, message: 'Informe a data.' },
+                ({ getFieldValue }: { getFieldValue: (name: string) => any }) => {
+                  const value = getFieldValue('data');
+                  if (!value) return Promise.resolve();
+                  const dateStr = value ? formatDayjs(value, 'YYYY-MM-DD') : '';
+                  const err = validarDataNaoFutura(dateStr, todayISO(), 'data da venda');
+                  return err ? Promise.reject(new Error(err)) : Promise.resolve();
+                }
+              ] as any}
             >
-              <DatePicker format="DD/MM/YYYY" style={{ width: '100%' }} allowClear={false} />
+              <DatePicker
+                format="DD/MM/YYYY"
+                style={{ width: '100%' }}
+                allowClear={false}
+                disabledDate={(current) => current && current.isAfter(dayjs(), 'day')}
+              />
             </Form.Item>
           </Col>
         </Row>
@@ -511,9 +528,23 @@ function VendaEditModal({
               <Form.Item
                 name="data"
                 label="Data"
-                rules={[{ required: true, message: 'Informe a data.' }]}
+                rules={[
+                  { required: true, message: 'Informe a data.' },
+                  ({ getFieldValue }: { getFieldValue: (name: string) => any }) => {
+                    const value = getFieldValue('data');
+                    if (!value) return Promise.resolve();
+                    const dateStr = value ? formatDayjs(value, 'YYYY-MM-DD') : '';
+                    const err = validarDataNaoFutura(dateStr, todayISO(), 'data da venda');
+                    return err ? Promise.reject(new Error(err)) : Promise.resolve();
+                  }
+                ] as any}
               >
-                <DatePicker format="DD/MM/YYYY" style={{ width: '100%' }} allowClear={false} />
+                <DatePicker
+                  format="DD/MM/YYYY"
+                  style={{ width: '100%' }}
+                  allowClear={false}
+                  disabledDate={(current) => current && current.isAfter(dayjs(), 'day')}
+                />
               </Form.Item>
             </Col>
           </Row>
@@ -552,6 +583,15 @@ function VendaEditModal({
     </ModalWrapper>
   );
 }
+
+const formatDayjs = (d: any, fmt?: string): string => {
+  if (!d) return '';
+  if (typeof d.format === 'function') {
+    const result = d.format(fmt);
+    return typeof result === 'string' ? result : String(result);
+  }
+  return '';
+};
 
 export default function VendasPage() {
   const { data: vendas, loading, error, refresh } = useVendas();
