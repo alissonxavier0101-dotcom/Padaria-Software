@@ -7,7 +7,6 @@ import {
   Empty,
   Form,
   Input,
-  InputNumber,
   Popconfirm,
   Row,
   Select,
@@ -16,6 +15,7 @@ import {
   Typography,
   message,
 } from 'antd';
+import { BrazilianInputNumber } from '../../common';
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
 import ModalWrapper from '../../common/ModalWrapper';
 import { firestoreModules, type GrupoReceitaRecord, type ReceitaItemRecord } from '../../../services/firestoreModules';
@@ -198,7 +198,7 @@ function GroupEditorModal({
               optionFilterProp="label"
               options={insumos.map((i) => ({
                 value: i.id,
-                label: `${i.name} — ${formatarMoeda(i.unitCost, i.unitCost < 1 ? 4 : 2)}/${i.unit}`,
+                label: `${i.name} — ${formatarMoeda(i.unitCost, i.unitCost < 1 ? 4 : 2)} / ${i.unit}`,
               }))}
               notFoundContent="Nenhum insumo cadastrado"
             />
@@ -207,7 +207,7 @@ function GroupEditorModal({
             <Typography.Text type="secondary" style={{ fontSize: 12 }}>
               Quantidade
             </Typography.Text>
-            <InputNumber
+            <BrazilianInputNumber
               min={0.0001}
               step={1}
               style={{ width: '100%' }}

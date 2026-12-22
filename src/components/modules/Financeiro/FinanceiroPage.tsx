@@ -8,7 +8,6 @@ import {
   Empty,
   Form,
   Input,
-  InputNumber,
   Popconfirm,
   Progress,
   Row,
@@ -21,6 +20,7 @@ import {
   Typography,
   message,
 } from 'antd';
+import { BrazilianInputNumber } from '../../common';
 import {
   ArrowDownOutlined,
   ArrowUpOutlined,
@@ -206,7 +206,7 @@ function TransacaoModal({
               label="Valor (R$)"
               rules={[{ required: true, message: 'Informe o valor.' }]}
             >
-              <InputNumber min={0.01} step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
+              <BrazilianInputNumber min={0.01} step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
             </Form.Item>
           </Col>
           <Col xs={24} sm={12}>
@@ -320,7 +320,7 @@ function DespesaFixaModal({
               label="Valor mensal (R$)"
               rules={[{ required: true, message: 'Informe o valor mensal.' }]}
             >
-              <InputNumber min={0.01} step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
+              <BrazilianInputNumber min={0.01} step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
             </Form.Item>
           </Col>
           <Col xs={24} sm={10}>
@@ -329,7 +329,7 @@ function DespesaFixaModal({
               label="Dia do vencimento"
               rules={[{ required: true, message: 'Informe o dia do vencimento.' }]}
             >
-              <InputNumber min={1} max={31} precision={0} step={1} style={{ width: '100%' }} inputMode="numeric" />
+              <BrazilianInputNumber min={1} max={31} precision={0} step={1} style={{ width: '100%' }} inputMode="numeric" />
             </Form.Item>
           </Col>
         </Row>

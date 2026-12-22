@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useRef } from 'react';
 import {
   Alert,
   Button,
@@ -8,7 +8,6 @@ import {
   Empty,
   Form,
   Input,
-  InputNumber,
   Row,
   Select,
   Space,
@@ -17,6 +16,7 @@ import {
   Typography,
   message,
 } from 'antd';
+import { BrazilianInputNumber } from '../../common';
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
 import ModalWrapper from '../../common/ModalWrapper';
 import {
@@ -91,6 +91,8 @@ export default function RecipeFormModal({
   const [itemGrupoId, setItemGrupoId] = useState<string>('');
   const [newGroupName, setNewGroupName] = useState('');
   const [templateId, setTemplateId] = useState<string | undefined>(undefined);
+
+  const ingredientsCardRef = useRef<HTMLDivElement>(null);
 
   const isEdit = Boolean(receita);
 
@@ -189,14 +191,14 @@ export default function RecipeFormModal({
     if (sourceType === 'insumo') {
       return insumos.map((i) => ({
         value: i.id,
-        label: `${i.name} — ${formatarMoeda(i.unitCost, i.unitCost < 1 ? 4 : 2)}/${i.unit}`,
+        label: `${i.name} — ${formatarMoeda(i.unitCost, i.unitCost < 1 ? 4 : 2)} / ${i.unit}`,
       }));
     }
     return receitas
       .filter((r) => r.id !== receita?.id)
       .map((r) => ({
         value: r.id,
-        label: `${r.nome} — ${formatarMoeda(r.custoUnitario)}/${r.rendimento} ${r.rendimentoUnidade}`,
+        label: `${r.nome} — ${formatarMoeda(r.custoUnitario)} / ${r.rendimento} ${r.rendimentoUnidade}`,
       }));
   }, [sourceType, insumos, receitas, receita]);
 
@@ -338,6 +340,8 @@ export default function RecipeFormModal({
     const rend = Number(values.rendimento);
     const perdidas = Number(values.unidadesPerdidas) || 0;
     if (itensCalculados.length === 0) {
+      // Scroll to ingredients section
+      ingredientsCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       message.warning('Adicione pelo menos um ingrediente ou embalagem à receita.');
       return;
     }
@@ -470,7 +474,7 @@ export default function RecipeFormModal({
                 },
               ]}
             >
-              <InputNumber min={0.001} step={1} style={{ width: '100%' }} inputMode="decimal" />
+              <BrazilianInputNumber min={0.001} step={1} style={{ width: '100%' }} inputMode="decimal" />
             </Form.Item>
           </Col>
           <Col xs={12} sm={8}>
@@ -491,7 +495,7 @@ export default function RecipeFormModal({
               label="Margem desejada (%)"
               rules={[{ required: true, message: 'Informe a margem.' }]}
             >
-              <InputNumber min={0} step={1} style={{ width: '100%' }} inputMode="decimal" />
+              <BrazilianInputNumber min={0} step={1} style={{ width: '100%' }} inputMode="decimal" />
             </Form.Item>
           </Col>
           <Col xs={12} sm={4}>
@@ -501,7 +505,7 @@ export default function RecipeFormModal({
               tooltip="Deixe 0 para usar o preço sugerido pela margem desejada."
               rules={[{ required: true, message: 'Informe o preço.' }]}
             >
-              <InputNumber min={0} step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
+              <BrazilianInputNumber min={0} step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
             </Form.Item>
           </Col>
         </Row>
@@ -530,32 +534,32 @@ export default function RecipeFormModal({
                 <Row gutter={12}>
                   <Col xs={12} sm={8}>
                     <Form.Item name="tempoPreparoMin" label="Tempo de preparo (min)">
-                      <InputNumber min={0} step={1} style={{ width: '100%' }} inputMode="decimal" />
+                      <BrazilianInputNumber min={0} step={1} style={{ width: '100%' }} inputMode="decimal" />
                     </Form.Item>
                   </Col>
                   <Col xs={12} sm={8}>
                     <Form.Item name="tempoFornoMin" label="Tempo de forno (min)">
-                      <InputNumber min={0} step={1} style={{ width: '100%' }} inputMode="decimal" />
+                      <BrazilianInputNumber min={0} step={1} style={{ width: '100%' }} inputMode="decimal" />
                     </Form.Item>
                   </Col>
                   <Col xs={12} sm={8}>
                     <Form.Item name="temperaturaFornoC" label="Temperatura do forno (°C)">
-                      <InputNumber min={0} step={1} style={{ width: '100%' }} inputMode="decimal" />
+                      <BrazilianInputNumber min={0} step={1} style={{ width: '100%' }} inputMode="decimal" />
                     </Form.Item>
                   </Col>
                   <Col xs={12} sm={6}>
                     <Form.Item name="custoEnergia" label="Energia (R$/fornada)">
-                      <InputNumber min={0} step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
+                      <BrazilianInputNumber min={0} step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
                     </Form.Item>
                   </Col>
                   <Col xs={12} sm={6}>
                     <Form.Item name="custoAgua" label="Água (R$/fornada)">
-                      <InputNumber min={0} step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
+                      <BrazilianInputNumber min={0} step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
                     </Form.Item>
                   </Col>
                   <Col xs={12} sm={6}>
                     <Form.Item name="valorHoraMaoDeObra" label="Mão de obra (R$/hora)">
-                      <InputNumber min={0} step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
+                      <BrazilianInputNumber min={0} step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
                     </Form.Item>
                   </Col>
                   <Col xs={12} sm={6}>
@@ -572,7 +576,7 @@ export default function RecipeFormModal({
                         },
                       ]}
                     >
-                      <InputNumber min={0} step={1} style={{ width: '100%' }} inputMode="decimal" />
+                      <BrazilianInputNumber min={0} step={1} style={{ width: '100%' }} inputMode="decimal" />
                     </Form.Item>
                   </Col>
                 </Row>
@@ -583,10 +587,20 @@ export default function RecipeFormModal({
 
         {/* Ingredientes */}
         <Card
+          ref={ingredientsCardRef}
           size="small"
           title={`Ingredientes e embalagens (${itensCalculados.length})`}
           style={{ marginBottom: 16 }}
         >
+          {itensCalculados.length === 0 && (
+            <Alert
+              type="warning"
+              showIcon
+              message="Nenhum ingrediente ou embalagem adicionado"
+              description="Selecione um insumo ou receita base acima e clique em 'Adicionar item à receita' para começar."
+              style={{ marginBottom: 16 }}
+            />
+          )}
           {recipeGroups.length > 0 && (
             <Space wrap size={6} style={{ marginBottom: 12 }}>
               <Typography.Text type="secondary" style={{ fontSize: 12 }}>
@@ -642,7 +656,7 @@ export default function RecipeFormModal({
               <Typography.Text type="secondary" style={{ fontSize: 12 }}>
                 Quantidade
               </Typography.Text>
-              <InputNumber
+              <BrazilianInputNumber
                 min={0.0001}
                 step={1}
                 style={{ width: '100%' }}

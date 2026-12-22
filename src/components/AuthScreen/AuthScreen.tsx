@@ -1,15 +1,18 @@
-import { Card, Form, Input, Button, Alert, Divider, Typography, Space } from 'antd';
-import { UserOutlined, LockOutlined, MailOutlined, CheckCircleOutlined } from '@ant-design/icons';
+import { Card, Form, Input, Button, Alert, Divider, Typography, Space, Modal, message } from 'antd';
+import { UserOutlined, LockOutlined, MailOutlined, CheckCircleOutlined, UnlockOutlined } from '@ant-design/icons';
 import { useState } from 'react';
 import { useAuth } from '../../hooks/useAuth';
 import LoginForm from './LoginForm';
 import GoogleLoginBtn from './GoogleLoginBtn';
 
 export default function AuthScreen() {
-  const { user, loading: authLoading, loginWithGoogle, loginWithEmail } = useAuth();
+  const { user, loading: authLoading, loginWithGoogle, loginWithEmail, sendPasswordResetEmail } = useAuth();
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [resetModalOpen, setResetModalOpen] = useState(false);
+  const [resetEmail, setResetEmail] = useState('');
+  const [resetLoading, setResetLoading] = useState(false);
 
   if (authLoading) {
     return (
@@ -48,6 +51,28 @@ export default function AuthScreen() {
       setError(e.message || 'Erro ao fazer login');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleForgotPassword = () => {
+    setResetEmail('');
+    setResetModalOpen(true);
+  };
+
+  const handleSendResetEmail = async () => {
+    if (!resetEmail.trim()) {
+      message.warning('Informe seu e-mail para recuperar a senha.');
+      return;
+    }
+    setResetLoading(true);
+    try {
+      await sendPasswordResetEmail(resetEmail.trim());
+      message.success('E-mail de recuperação enviado! Verifique sua caixa de entrada.');
+      setResetModalOpen(false);
+    } catch (e: any) {
+      message.error(e?.message || 'Não foi possível enviar o e-mail de recuperação.');
+    } finally {
+      setResetLoading(false);
     }
   };
 
@@ -116,7 +141,7 @@ export default function AuthScreen() {
 
           <Divider dashed>ou entre com usuário e senha</Divider>
 
-          <LoginForm form={form} onFinish={handleEmailLogin} loading={loading} />
+          <LoginForm form={form} onFinish={handleEmailLogin} loading={loading} onForgotPassword={handleForgotPassword} />
         </div>
 
         <div style={{ padding: '8px 20px 20px', borderTop: '1px solid var(--ant-border)', marginTop: 8 }}>
@@ -137,6 +162,43 @@ export default function AuthScreen() {
       <Typography.Text type="secondary" style={{ marginTop: 20, fontSize: 12 }}>
         O painel e os insumos só podem ser acessados após login.
       </Typography.Text>
+
+      {/* Modal de recuperação de senha */}
+      <Modal
+        open={resetModalOpen}
+        onOk={handleSendResetEmail}
+        onCancel={() => setResetModalOpen(false)}
+        title="Recuperar senha"
+        width={400}
+        confirmLoading={resetLoading}
+        okText="Enviar e-mail"
+        cancelText="Cancelar"
+        centered
+      >
+        <Form
+          layout="vertical"
+          initialValues={{ email: resetEmail }}
+          onValuesChange={(_, values) => setResetEmail(values.email || '')}
+        >
+          <Form.Item
+            name="email"
+            label="E-mail cadastrado"
+            rules={[
+              { required: true, message: 'Informe seu e-mail' },
+              { type: 'email', message: 'Informe um e-mail válido' },
+            ]}
+          >
+            <Input
+              prefix={<MailOutlined style={{ color: 'var(--ant-text-tertiary)' }} />}
+              placeholder="seu@email.com"
+              autoComplete="email"
+            />
+          </Form.Item>
+          <Typography.Text type="secondary" style={{ fontSize: 12, display: 'block', marginTop: 8 }}>
+            Enviaremos um link para redefinir sua senha.
+          </Typography.Text>
+        </Form>
+      </Modal>
     </div>
   );
 }

@@ -28,7 +28,6 @@ const moreItems = [
   { key: '/pedidos', label: 'Encomendas', icon: <FileTextOutlined /> },
   { key: '/clientes', label: 'Clientes', icon: <TeamOutlined /> },
   { key: '/financeiro', label: 'Financeiro', icon: <DollarCircleOutlined /> },
-  { key: '/react-docs', label: 'React Docs', icon: <BookOutlined /> },
 ];
 
 export default function BottomNav() {

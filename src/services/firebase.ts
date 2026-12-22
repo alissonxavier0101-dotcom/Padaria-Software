@@ -10,6 +10,7 @@ import {
   signInWithEmailAndPassword,
   signOut,
   getRedirectResult,
+  sendPasswordResetEmail,
 } from 'firebase/auth';
 import {
   getFirestore,
@@ -289,6 +290,11 @@ export const firebaseAuth = {
   getCurrentUser(): User | null {
     return getAuthInstance().currentUser;
   },
+
+  async sendPasswordResetEmail(email: string): Promise<void> {
+    const authInstance = getAuthInstance();
+    await sendPasswordResetEmail(authInstance, email);
+  },
 };
 
 // ---------------------------------------------------------------------------
@@ -557,11 +563,16 @@ export const firestore = {
   async createInsumo(data: Record<string, any>): Promise<string> {
     const instance = getFirestoreInstance();
     const payload = buildInsumoPayload(data);
+    const user = getAuthInstance().currentUser;
+    const createdBy = user?.uid || 'anon';
+    const createdByName = user?.displayName || user?.email?.split('@')[0] || 'Padeiro';
 
     const docRef = await addDoc(collection(instance, 'insumos'), {
       ...payload,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
+      createdBy,
+      createdByName,
     });
 
     return docRef.id;
@@ -645,10 +656,16 @@ export const firestore = {
 
   async createFornecedor(data: Record<string, any>): Promise<string> {
     const instance = getFirestoreInstance();
+    const user = getAuthInstance().currentUser;
+    const createdBy = user?.uid || 'anon';
+    const createdByName = user?.displayName || user?.email?.split('@')[0] || 'Padeiro';
+
     const docRef = await addDoc(collection(instance, 'fornecedores'), {
       ...buildFornecedorPayload(data),
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
+      createdBy,
+      createdByName,
     });
     return docRef.id;
   },

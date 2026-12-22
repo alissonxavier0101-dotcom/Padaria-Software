@@ -19,6 +19,7 @@ interface UseFornecedoresReturn {
   loading: boolean;
   error: string | null;
   create: (data: FornecedorInput) => Promise<void>;
+  createFornecedor: (data: FornecedorInput) => Promise<string>;
   update: (id: string, data: FornecedorInput) => Promise<void>;
   remove: (id: string) => Promise<void>;
   refresh: () => Promise<void>;
@@ -98,6 +99,16 @@ export function useFornecedores(): UseFornecedoresReturn {
     }
   };
 
+  const createFornecedor = async (data: FornecedorInput): Promise<string> => {
+    try {
+      setError(null);
+      return await firestore.createFornecedor(data);
+    } catch (e: any) {
+      setError(e.message || 'Erro ao criar fornecedor');
+      throw e;
+    }
+  };
+
   const update = async (id: string, data: FornecedorInput) => {
     try {
       setError(null);
@@ -127,6 +138,7 @@ export function useFornecedores(): UseFornecedoresReturn {
     loading,
     error,
     create,
+    createFornecedor,
     update,
     remove,
     refresh,

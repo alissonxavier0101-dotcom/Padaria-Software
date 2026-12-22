@@ -14,6 +14,7 @@ interface AuthContextType {
   loginWithGoogle: (forceRedirect?: boolean) => Promise<void>;
   loginWithEmail: (identifier: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  sendPasswordResetEmail: (email: string) => Promise<void>;
   isTestMode: boolean;
   setTestMode: (test: boolean) => void;
 }
@@ -174,6 +175,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   }, []);
 
+  // Password reset
+  const sendPasswordResetEmail = useCallback(async (email: string) => {
+    await firebaseAuth.sendPasswordResetEmail(email);
+  }, []);
+
   // Toggle modo teste
   const setTestMode = useCallback((test: boolean) => {
     setIsTestMode(test);
@@ -188,6 +194,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         loginWithGoogle,
         loginWithEmail,
         logout,
+        sendPasswordResetEmail,
         isTestMode,
         setTestMode,
       }}

@@ -15,7 +15,6 @@ const VendasPage = lazy(() => import('./components/modules/Vendas').then(m => ({
 const PedidosPage = lazy(() => import('./components/modules/Pedidos').then(m => ({ default: m.PedidosPage })));
 const ClientesPage = lazy(() => import('./components/modules/Clientes').then(m => ({ default: m.ClientesPage })));
 const FinanceiroPage = lazy(() => import('./components/modules/Financeiro').then(m => ({ default: m.FinanceiroPage })));
-const ReactDocsSearchPage = lazy(() => import('./docs-react/ReactDocsSearch').then(m => ({ default: m.ReactDocsSearch })));
 
 // Wrapper com Suspense para lazy loading
 const LazyWrapper = ({ children }: { children: React.ReactNode }) => (
@@ -38,7 +37,6 @@ export const router = createBrowserRouter([
       { path: 'pedidos', element: <LazyWrapper><PedidosPage /></LazyWrapper> },
       { path: 'clientes', element: <LazyWrapper><ClientesPage /></LazyWrapper> },
       { path: 'financeiro', element: <LazyWrapper><FinanceiroPage /></LazyWrapper> },
-      { path: 'react-docs', element: <LazyWrapper><ReactDocsSearchPage /></LazyWrapper> },
     ],
   },
 ], {

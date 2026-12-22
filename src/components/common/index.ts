@@ -4,3 +4,4 @@ export { default as DataTable } from './DataTable';
 export { default as StatusTag } from './StatusTag';
 export { default as ModalWrapper } from './ModalWrapper';
 export { default as FormLayout } from './FormLayout';
+export { default as BrazilianInputNumber } from './BrazilianInputNumber';

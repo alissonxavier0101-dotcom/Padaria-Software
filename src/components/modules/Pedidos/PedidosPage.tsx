@@ -8,7 +8,6 @@ import {
   Empty,
   Form,
   Input,
-  InputNumber,
   Pagination,
   Popconfirm,
   Row,
@@ -20,6 +19,7 @@ import {
   Typography,
   message,
 } from 'antd';
+import { BrazilianInputNumber } from '../../common';
 import {
   CalendarOutlined,
   DeleteOutlined,
@@ -195,7 +195,7 @@ function PedidoCreateModal({
               label="Quantidade"
               rules={[{ required: true, message: 'Informe a quantidade.' }]}
             >
-              <InputNumber min={1} precision={0} step={1} style={{ width: '100%' }} inputMode="numeric" />
+              <BrazilianInputNumber min={1} precision={0} step={1} style={{ width: '100%' }} inputMode="numeric" />
             </Form.Item>
           </Col>
           <Col xs={24} sm={8}>

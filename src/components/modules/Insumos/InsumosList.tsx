@@ -21,12 +21,13 @@ import {
   Popconfirm,
   Modal,
   Form,
-  InputNumber,
   Switch,
   Radio,
   Pagination,
   message,
 } from 'antd';
+import { BrazilianInputNumber } from '../../common';
+import { normalizarTextoBusca } from '../../../utils/search';
 import {
   EditOutlined,
   DeleteOutlined,
@@ -103,18 +104,30 @@ interface InsumoFormModalProps {
   onClose: () => void;
   initialData: Insumo | null;
   fornecedores: Array<{ id: string; name: string }>;
+  insumos: Insumo[];
   onSuccess: () => void;
   create: (data: any) => Promise<void>;
   update: (id: string, data: any) => Promise<void>;
+  createFornecedor: (data: { name: string }) => Promise<string>;
   destroyOnHidden?: boolean;
   forceRender?: boolean;
 }
 
-function InsumoFormModal({ open, onClose, initialData, fornecedores, onSuccess, create, update, destroyOnHidden = false, forceRender = false }: InsumoFormModalProps) {
+function InsumoFormModal({ open, onClose, initialData, fornecedores, insumos, onSuccess, create, update, createFornecedor, destroyOnHidden = false, forceRender = false }: InsumoFormModalProps) {
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
   const isEdit = !!initialData;
   const [formReady, setFormReady] = useState(false);
+  const [showCreateSupplier, setShowCreateSupplier] = useState(false);
+  const [creatingSupplier, setCreatingSupplier] = useState(false);
+
+  // Check for duplicate insumo name (case-insensitive, normalized)
+  const checkDuplicateName = (name: string, excludeId?: string) => {
+    const normalized = normalizarTextoBusca(name);
+    return insumos.some(
+      (i) => normalizarTextoBusca(i.name) === normalized && i.id !== excludeId
+    );
+  };
 
   useEffect(() => {
     setFormReady(true);
@@ -136,6 +149,19 @@ function InsumoFormModal({ open, onClose, initialData, fornecedores, onSuccess, 
   }, [open, initialData, form, formReady]);
 
   const onFinish = async (values: any) => {
+    // Check duplicate name before saving
+    const duplicate = checkDuplicateName(values.name.trim(), initialData?.id);
+    if (duplicate) {
+      form.setFields([
+        {
+          name: 'name',
+          errors: ['Já existe um insumo com este nome.'],
+        },
+      ]);
+      message.warning('Já existe um insumo com este nome.');
+      return;
+    }
+
     setLoading(true);
     try {
       const packageQty = Number(values.packageQty) || 1;
@@ -213,11 +239,26 @@ function InsumoFormModal({ open, onClose, initialData, fornecedores, onSuccess, 
             showSearch
             placeholder="Selecione ou cadastre um fornecedor..."
             allowClear
+            dropdownRender={(menu) => (
+              <>
+                {menu}
+                <div style={{ borderTop: '1px solid var(--ant-border)', padding: 8, marginTop: 4 }}>
+                  <Button
+                    type="dashed"
+                    block
+                    icon={<PlusOutlined />}
+                    onClick={() => setShowCreateSupplier(true)}
+                  >
+                    + Cadastrar novo fornecedor
+                  </Button>
+                </div>
+              </>
+            )}
           />
         </Form.Item>
 
         <Form.Item name="packageQty" label="Qtd. da Embalagem" rules={[{ required: true, type: 'number', min: 0.001, message: 'Informe uma quantidade de embalagem válida.' }]}>
-          <InputNumber min={0.001} step={0.001} style={{ width: '100%' }} inputMode="decimal" placeholder="Ex: 5, 500 ou 100" />
+          <BrazilianInputNumber min={0.001} step={0.001} style={{ width: '100%' }} inputMode="decimal" placeholder="Ex: 5, 500 ou 100" />
         </Form.Item>
 
         <Form.Item name="unit" label="Unidade de Compra" rules={[{ required: true, message: 'Selecione a unidade.' }]}>
@@ -228,15 +269,15 @@ function InsumoFormModal({ open, onClose, initialData, fornecedores, onSuccess, 
         </Form.Item>
 
         <Form.Item name="stock" label="Quantidade Atual em Estoque" rules={[{ required: true, type: 'number', min: 0, message: 'Informe um estoque válido.' }]}>
-          <InputNumber min={0} step={0.001} style={{ width: '100%' }} inputMode="decimal" placeholder="Ex: 5" />
+          <BrazilianInputNumber min={0} step={0.001} style={{ width: '100%' }} inputMode="decimal" placeholder="Ex: 5" />
         </Form.Item>
 
         <Form.Item name="minStock" label="Estoque Mínimo para Alerta" rules={[{ required: true, type: 'number', min: 0, message: 'Informe um estoque mínimo válido.' }]}>
-          <InputNumber min={0} step={0.001} style={{ width: '100%' }} inputMode="decimal" placeholder="Ex: 1" />
+          <BrazilianInputNumber min={0} step={0.001} style={{ width: '100%' }} inputMode="decimal" placeholder="Ex: 1" />
         </Form.Item>
 
         <Form.Item name="price" label="Preço Pago Total (R$)" rules={[{ required: true, type: 'number', min: 0.01, message: 'Informe um preço maior que zero.' }]}>
-          <InputNumber min={0.01} step={0.01} precision={2} prefix="R$" style={{ width: '100%' }} inputMode="decimal" placeholder="0,00" />
+          <BrazilianInputNumber min={0.01} step={0.01} precision={2} prefix="R$" style={{ width: '100%' }} inputMode="decimal" placeholder="0,00" />
         </Form.Item>
 
         <div>
@@ -253,28 +294,72 @@ function InsumoFormModal({ open, onClose, initialData, fornecedores, onSuccess, 
               </Col>
               <Col xs={24} sm={12}>
                 <Form.Item name="conversionXicara" label="1 xícara equivale a" noStyle>
-                  <InputNumber min={0.001} step={0.001} inputMode="decimal" placeholder="Ex: 120" style={{ width: '100%' }} />
+                  <BrazilianInputNumber min={0.001} step={0.001} inputMode="decimal" placeholder="Ex: 120" style={{ width: '100%' }} />
                 </Form.Item>
               </Col>
               <Col xs={24} sm={12}>
                 <Form.Item name="conversionColherSopa" label="1 colher de sopa equivale a" noStyle>
-                  <InputNumber min={0.001} step={0.001} inputMode="decimal" placeholder="Ex: 15" style={{ width: '100%' }} />
+                  <BrazilianInputNumber min={0.001} step={0.001} inputMode="decimal" placeholder="Ex: 15" style={{ width: '100%' }} />
                 </Form.Item>
               </Col>
               <Col xs={24} sm={12}>
                 <Form.Item name="conversionColherCha" label="1 colher de chá equivale a" noStyle>
-                  <InputNumber min={0.001} step={0.001} inputMode="decimal" placeholder="Ex: 5" style={{ width: '100%' }} />
+                  <BrazilianInputNumber min={0.001} step={0.001} inputMode="decimal" placeholder="Ex: 5" style={{ width: '100%' }} />
                 </Form.Item>
               </Col>
               <Col xs={24} sm={12}>
                 <Form.Item name="conversionUn" label="1 unidade equivale a" noStyle>
-                  <InputNumber min={0.001} step={0.001} inputMode="decimal" placeholder="Ex: 50 (ovo)" style={{ width: '100%' }} />
+                  <BrazilianInputNumber min={0.001} step={0.001} inputMode="decimal" placeholder="Ex: 50 (ovo)" style={{ width: '100%' }} />
                 </Form.Item>
               </Col>
             </Row>
           </Space>
         </div>
       </FormLayout>
+
+      {/* Modal para criar novo fornecedor */}
+      <Modal
+        open={showCreateSupplier}
+        onOk={async () => {
+          const supplierName = form.getFieldValue('newSupplierName')?.trim();
+          if (!supplierName) {
+            message.warning('Informe o nome do fornecedor.');
+            return;
+          }
+          // Check duplicate
+          const duplicate = fornecedores.some(
+            (f) => normalizarTextoBusca(f.name) === normalizarTextoBusca(supplierName)
+          );
+          if (duplicate) {
+            message.warning('Já existe um fornecedor com este nome.');
+            return;
+          }
+          setCreatingSupplier(true);
+          try {
+            const newId = await createFornecedor({ name: supplierName });
+            form.setFieldsValue({ supplierId: newId });
+            setShowCreateSupplier(false);
+            form.setFieldValue('newSupplierName', '');
+            message.success('Fornecedor cadastrado com sucesso!');
+          } catch (e: any) {
+            message.error(e?.message || 'Não foi possível cadastrar o fornecedor.');
+          } finally {
+            setCreatingSupplier(false);
+          }
+        }}
+        onCancel={() => {
+          setShowCreateSupplier(false);
+          form.setFieldValue('newSupplierName', '');
+        }}
+        confirmLoading={creatingSupplier}
+        title="Novo Fornecedor"
+        width={400}
+        destroyOnClose
+      >
+        <Form.Item name="newSupplierName" label="Nome do fornecedor" rules={[{ required: true, whitespace: true, message: 'Informe o nome do fornecedor.' }]}>
+          <Input placeholder="Ex.: Cia Pack Distribuidora" maxLength={100} autoFocus />
+        </Form.Item>
+      </Modal>
     </ModalWrapper>
   );
 }
@@ -492,7 +577,7 @@ export default function InsumosList() {
     formVisible,
     refresh,
   } = useInsumos();
-  const { fornecedores } = useFornecedores();
+  const { fornecedores, createFornecedor } = useFornecedores();
   const { xs, sm } = useResponsive();
   const isCompactList = xs || sm;
 
@@ -1352,9 +1437,11 @@ export default function InsumosList() {
         onClose={() => { setEditingInsumo(null); toggleForm(false); }}
         initialData={editingInsumo}
         fornecedores={fornecedores}
+        insumos={insumos}
         onSuccess={() => { setEditingInsumo(null); toggleForm(false); }}
         create={create}
         update={update}
+        createFornecedor={createFornecedor}
         destroyOnHidden={false}
         forceRender={true}
       />

@@ -124,14 +124,20 @@ export default function ReceitasPage() {
   const metricas = useMemo(() => {
     let custoMedio = 0;
     let precoMedio = 0;
-    let lucroTotal = 0;
+    let lucroMedio = 0;
     receitas.forEach((r) => {
       const preco = Number(r.precoVendaPraticado || r.precoVendaSugerido || 0);
-      custoMedio += Number(r.custoUnitario || 0);
+      const custo = Number(r.custoUnitario || 0);
+      custoMedio += custo;
       precoMedio += preco;
-      lucroTotal += Math.max(preco - Number(r.custoUnitario || 0), 0);
+      lucroMedio += preco - custo; // signed profit per unit (consistent with cards)
     });
-    return { custoMedio, precoMedio, lucroTotal };
+    const count = receitas.length || 1;
+    return {
+      custoMedio: custoMedio / count,
+      precoMedio: precoMedio / count,
+      lucroMedio: lucroMedio / count,
+    };
   }, [receitas]);
 
   const openCreate = () => {
@@ -223,9 +229,9 @@ export default function ReceitasPage() {
         <Col xs={12} lg={6}>
           <Card size="small" className="kpi-card">
             <Statistic
-              title="Lucro potencial / unidade"
-              value={formatarMoeda(metricas.lucroTotal)}
-              valueStyle={{ color: '#389e0d' }}
+              title="Lucro médio / unidade"
+              value={formatarMoeda(metricas.lucroMedio)}
+              valueStyle={{ color: metricas.lucroMedio >= 0 ? '#389e0d' : '#cf1322' }}
               loading={loading}
             />
           </Card>

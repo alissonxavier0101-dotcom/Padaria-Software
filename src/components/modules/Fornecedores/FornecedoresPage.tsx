@@ -18,6 +18,7 @@ import {
   Typography,
   message,
 } from 'antd';
+import { normalizarTextoBusca } from '../../../utils/search';
 import {
   DeleteOutlined,
   EditOutlined,
@@ -51,16 +52,26 @@ function FornecedorFormModal({
   initialData,
   create,
   update,
+  fornecedores,
 }: {
   open: boolean;
   onClose: () => void;
   initialData: Fornecedor | null;
   create: (data: any) => Promise<void>;
   update: (id: string, data: any) => Promise<void>;
+  fornecedores: Array<{ id: string; name: string }>;
 }) {
   const [form] = Form.useForm<FornecedorFormValues>();
   const [saving, setSaving] = useState(false);
   const isEdit = Boolean(initialData);
+
+  // Check for duplicate supplier name (case-insensitive, normalized)
+  const checkDuplicateName = (name: string, excludeId?: string) => {
+    const normalized = normalizarTextoBusca(name);
+    return fornecedores.some(
+      (f) => normalizarTextoBusca(f.name) === normalized && f.id !== excludeId
+    );
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -80,6 +91,18 @@ function FornecedorFormModal({
   const handleSubmit = async () => {
     try {
       const values = await form.validateFields();
+      // Check duplicate name before saving
+      const duplicate = checkDuplicateName(values.name.trim(), initialData?.id);
+      if (duplicate) {
+        form.setFields([
+          {
+            name: 'name',
+            errors: ['Já existe um fornecedor com este nome.'],
+          },
+        ]);
+        message.warning('Já existe um fornecedor com este nome.');
+        return;
+      }
       setSaving(true);
       const payload = {
         name: values.name.trim(),
@@ -512,6 +535,7 @@ export default function FornecedoresPage() {
         initialData={editing}
         create={create}
         update={update}
+        fornecedores={fornecedores}
       />
 
     </div>

@@ -8,7 +8,6 @@ import {
   Empty,
   Form,
   Input,
-  InputNumber,
   Pagination,
   Popconfirm,
   Row,
@@ -20,6 +19,7 @@ import {
   Typography,
   message,
 } from 'antd';
+import { BrazilianInputNumber } from '../../common';
 import {
   DeleteOutlined,
   EditOutlined,
@@ -237,7 +237,7 @@ function VendaCreateModal({
               label="Quantidade"
               rules={[{ required: true, message: 'Informe a quantidade.' }]}
             >
-              <InputNumber min={0.01} step={1} style={{ width: '100%' }} inputMode="decimal" />
+              <BrazilianInputNumber min={0.01} step={1} style={{ width: '100%' }} inputMode="decimal" />
             </Form.Item>
           </Col>
           <Col xs={24} sm={8}>
@@ -246,7 +246,7 @@ function VendaCreateModal({
               label="Valor unitário (R$)"
               rules={[{ required: true, message: 'Informe o valor unitário.' }]}
             >
-              <InputNumber min={0} step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
+              <BrazilianInputNumber min={0} step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
             </Form.Item>
           </Col>
           <Col xs={24} sm={8}>
@@ -490,7 +490,7 @@ function VendaEditModal({
                 label="Quantidade"
                 rules={[{ required: true, message: 'Informe a quantidade.' }]}
               >
-                <InputNumber
+                <BrazilianInputNumber
                   min={0.01}
                   step={isProduction ? 0.01 : 1}
                   style={{ width: '100%' }}
@@ -504,7 +504,7 @@ function VendaEditModal({
                 label="Valor unitário (R$)"
                 rules={[{ required: true, message: 'Informe o valor unitário.' }]}
               >
-                <InputNumber min={0} step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
+                <BrazilianInputNumber min={0} step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
               </Form.Item>
             </Col>
             <Col xs={24} sm={8}>

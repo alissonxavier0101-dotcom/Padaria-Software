@@ -22,7 +22,6 @@ const menuItems = [
   { key: '/pedidos', label: 'Encomendas', icon: <FileTextOutlined /> },
   { key: '/clientes', label: 'Clientes', icon: <TeamOutlined /> },
   { key: '/financeiro', label: 'Financeiro & Relatórios', icon: <DollarCircleOutlined /> },
-  { key: '/react-docs', label: 'React Docs (Offline)', icon: <BookOutlined /> },
 ];
 
 export default function Sider({ collapsed, onMenuClick }: SiderProps) {

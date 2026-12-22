@@ -1,27 +1,20 @@
-import { Form, Input, Button, Checkbox, Alert, Divider } from 'antd';
-import { LockOutlined, UserOutlined, MailOutlined } from '@ant-design/icons';
-import { useAuth } from '../../hooks/useAuth';
+import { Form, Input, Button, Alert, Divider, Typography } from 'antd';
+import { LockOutlined, UserOutlined, MailOutlined, UnlockOutlined } from '@ant-design/icons';
 import { FormInstance } from 'antd/es/form';
 
 interface LoginFormProps {
   form: FormInstance;
   onFinish: (values: { identifier: string; password: string }) => void;
   loading: boolean;
+  onForgotPassword?: () => void;
 }
 
-export default function LoginForm({ form, onFinish, loading }: LoginFormProps) {
-  const { loginWithEmail } = useAuth();
-
-  const handleSubmit = async (values: { identifier: string; password: string }) => {
-    await loginWithEmail(values.identifier, values.password);
-    onFinish(values);
-  };
-
+export default function LoginForm({ form, onFinish, loading, onForgotPassword }: LoginFormProps) {
   return (
     <Form
       form={form}
       layout="vertical"
-      onFinish={handleSubmit}
+      onFinish={onFinish}
       style={{ width: '100%', marginTop: 16 }}
     >
       <Form.Item
@@ -64,16 +57,13 @@ export default function LoginForm({ form, onFinish, loading }: LoginFormProps) {
 
       <Divider dashed>ou</Divider>
 
-      <Button
-        type="default"
-        block
-        size="large"
-        icon={<MailOutlined />}
-        onClick={() => {}}
-        disabled
+      <Typography.Text
+        type="secondary"
+        style={{ display: 'block', textAlign: 'center', marginBottom: 12, cursor: 'pointer', color: '#1677ff' }}
+        onClick={onForgotPassword}
       >
-        Entrar com Google
-      </Button>
+        <UnlockOutlined style={{ marginRight: 6 }} /> Esqueci minha senha
+      </Typography.Text>
     </Form>
   );
 }

@@ -9,7 +9,6 @@ import {
   Empty,
   Form,
   Input,
-  InputNumber,
   Pagination,
   Popconfirm,
   Row,
@@ -21,6 +20,7 @@ import {
   Typography,
   message,
 } from 'antd';
+import { BrazilianInputNumber } from '../../common';
 import {
   DeleteOutlined,
   EditOutlined,
@@ -339,7 +339,7 @@ function ProducaoCreateModal({
               label="Fornadas"
               rules={[{ required: true, message: 'Informe as fornadas.' }]}
             >
-              <InputNumber min={1} precision={0} step={1} style={{ width: '100%' }} inputMode="numeric" />
+              <BrazilianInputNumber min={1} precision={0} step={1} style={{ width: '100%' }} inputMode="numeric" />
             </Form.Item>
           </Col>
           <Col xs={24} sm={8}>
@@ -362,7 +362,7 @@ function ProducaoCreateModal({
               label="Preço de venda unitário (R$)"
               rules={[{ required: true, message: 'Informe o preço de venda.' }]}
             >
-              <InputNumber min={0} step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
+              <BrazilianInputNumber min={0} step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
             </Form.Item>
           </Col>
         </Row>
@@ -611,7 +611,7 @@ function ProducaoEditModal({
                 label="Quantidade produzida"
                 rules={[{ required: true, message: 'Informe a quantidade.' }]}
               >
-                <InputNumber min={0.01} step={0.01} style={{ width: '100%' }} inputMode="decimal" />
+                <BrazilianInputNumber min={0.01} step={0.01} style={{ width: '100%' }} inputMode="decimal" />
               </Form.Item>
             </Col>
             <Col xs={24} sm={8}>
@@ -620,7 +620,7 @@ function ProducaoEditModal({
                 label="Preço venda unit. (R$)"
                 rules={[{ required: true, message: 'Informe o preço.' }]}
               >
-                <InputNumber min={0} step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
+                <BrazilianInputNumber min={0} step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
               </Form.Item>
             </Col>
           </Row>
