@@ -1,0 +1,798 @@
+/* Estilos globais para a aplicação Padaria da Rô com Ant Design */
+
+/* Reset e base */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--ant-bg-layout);
+  color: var(--ant-text);
+  font-family: var(--ant-font-family);
+}
+
+/* Scrollbar personalizada */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--ant-bg-layout);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--ant-border-strong);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ant-text-tertiary);
+}
+
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ant-border-strong) var(--ant-bg-layout);
+}
+
+/* Foco visível acessível */
+:focus-visible {
+  outline: 2px solid var(--ant-color-primary);
+  outline-offset: 2px;
+}
+
+/* Animações suaves */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-16px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* Mobile menu button visibility */
+@media (max-width: 991px) {
+  .mobile-menu-btn {
+    display: flex !important;
+  }
+}
+
+/* Layout adjustments */
+.ant-layout {
+  min-height: 100vh;
+}
+
+.ant-layout-sider {
+  transition: all 0.2s ease;
+}
+
+.ant-layout-header {
+  transition: all 0.2s ease;
+  z-index: 10;
+}
+
+/* Table wrapper para scroll horizontal isolado */
+.ant-table-wrap {
+  overflow-x: auto !important;
+  border-radius: 8px;
+}
+
+/* Card hover effects */
+.ant-card-hoverable:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--ant-box-shadow-secondary) !important;
+}
+
+/* Button loading state */
+.ant-btn-loading .ant-btn-icon {
+  margin-right: 8px;
+}
+
+/* Form item spacing */
+.ant-form-item {
+  margin-bottom: 16px;
+}
+
+/* Modal customizations */
+.ant-modal-content {
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.ant-modal-header {
+  border-radius: 10px 10px 0 0 !important;
+}
+
+.ant-modal-footer {
+  border-radius: 0 0 10px 10px !important;
+}
+
+/* Drawer customizations */
+.ant-drawer-content-wrapper {
+  border-radius: 10px 0 0 10px !important;
+}
+
+.ant-drawer-header {
+  border-radius: 10px 0 0 0 !important;
+}
+
+/* Tag status colors */
+.status-success { color: #389e0d; background: #f6ffed; border-color: #b7eb8f; }
+.status-warning { color: #d48806; background: #fffbe6; border-color: #ffe58f; }
+.status-error { color: #cf1322; background: #fff1f0; border-color: #ffa39e; }
+.status-processing { color: #1677ff; background: #e6f4ff; border-color: #91caff; }
+
+/* KPI Card animations */
+.kpi-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--ant-box-shadow-secondary) !important;
+}
+
+/* Page header */
+.page-header {
+  animation: fadeIn 0.3s ease;
+}
+
+/* Loading spinner */
+.loading-spinner {
+  display: inline-block;
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--ant-border);
+  border-radius: 50%;
+  border-top-color: var(--ant-color-primary);
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Empty state */
+.ant-empty {
+  padding: 48px 24px;
+}
+
+.ant-empty-image {
+  margin-bottom: 16px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 767px) {
+  .ant-btn:not(.ant-btn-sm):not(.ant-btn-circle):not(.ant-btn-icon-only) {
+    min-height: 40px;
+  }
+}
+
+/* ============================================================
+   RESPONSIVIDADE GLOBAL (Mobile First)
+   ============================================================ */
+
+html,
+body,
+#root {
+  max-width: 100%;
+  min-height: 100%;
+}
+
+body {
+  overflow-x: clip;
+}
+
+/* ---------- Shell da aplicação ---------- */
+.app-header {
+  height: 60px;
+  padding: 0 24px;
+}
+
+.app-content {
+  padding: 20px 24px;
+  max-width: 1360px;
+  margin: 0 auto;
+  width: 100%;
+  flex: 1;
+  box-sizing: border-box;
+}
+
+/* ---------- Cabeçalho de página ---------- */
+.page-header {
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.page-header-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+
+.page-header-main {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.page-header-subtitle {
+  display: inline-block;
+  margin-left: 8px;
+}
+
+.page-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.page-header-filters {
+  width: 100%;
+  min-width: 0;
+}
+
+/* ---------- Toolbar de Insumos ---------- */
+.insumos-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.insumos-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.insumos-toolbar-actions .ant-btn {
+  min-width: 40px;
+  min-height: 40px;
+}
+
+/* ---------- Cards de Insumos ---------- */
+.insumo-card-actions .ant-btn {
+  min-width: 36px;
+  min-height: 36px;
+}
+
+/* ---------- Lista compacta de Insumos (mobile) ---------- */
+.insumos-mobile-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.insumo-list-row {
+  padding: 14px 16px;
+}
+
+.insumo-list-row + .insumo-list-row {
+  border-top: 1px solid var(--ant-border);
+}
+
+.insumo-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.insumo-list-tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.insumo-list-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.insumo-list-actions .ant-btn {
+  min-width: 40px;
+  min-height: 40px;
+}
+
+.insumo-list-name {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: break-word;
+}
+
+.insumo-list-supplier {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+  color: var(--ant-text-secondary);
+  font-size: 12px;
+  min-width: 0;
+}
+
+.insumo-list-supplier span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.insumo-list-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--ant-bg-layout);
+  border: 1px solid var(--ant-border);
+}
+
+.insumo-list-metrics > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.insumo-list-metrics .insumo-list-metric-label {
+  font-size: 10px !important;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  line-height: 1.3;
+}
+
+.insumo-list-metrics .ant-typography {
+  font-size: 12px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.insumos-mobile-pagination {
+  display: flex;
+  justify-content: center;
+  padding: 12px 8px;
+  border-top: 1px solid var(--ant-border);
+}
+
+/* ---------- Tabela ---------- */
+.ant-table-wrap {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
+.table-card {
+  overflow: hidden;
+}
+
+/* ---------- Modal de detalhes ---------- */
+.insumo-details-modal .ant-modal-footer {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+/* ---------- Documentação React ---------- */
+.react-doc-result .ant-card-body {
+  padding: 16px;
+}
+
+/* ---------- Marca no header mobile ---------- */
+.mobile-brand {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+/* ---------- Carregar mais (cards) ---------- */
+.load-more-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+/* ---------- Bottom nav ---------- */
+.app-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  gap: 2px;
+  background: var(--ant-bg-container);
+  border-top: 1px solid var(--ant-border);
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.12);
+}
+
+.app-bottom-nav-item {
+  flex: 1;
+  min-width: 0;
+  min-height: 54px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 2px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: var(--ant-text-secondary);
+  text-decoration: none;
+  border-radius: 10px;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+  font: inherit;
+}
+
+.app-bottom-nav-item .anticon {
+  font-size: 21px;
+}
+
+.app-bottom-nav-item .nav-label {
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.1;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-bottom-nav-item.active {
+  color: var(--ant-color-primary);
+  background: rgba(200, 109, 45, 0.12);
+}
+
+.app-bottom-nav-item:active {
+  transform: scale(0.96);
+}
+
+/* ---------- Drawer "Mais" (mobile) ---------- */
+.more-modules-drawer .ant-drawer-content-wrapper {
+  border-radius: 16px 16px 0 0 !important;
+}
+
+.more-modules-drawer .ant-drawer-header {
+  border-radius: 16px 16px 0 0 !important;
+}
+
+.more-modules-drawer .ant-drawer-body {
+  overflow-y: auto;
+}
+
+.more-modules-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.more-module-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--ant-border);
+  background: var(--ant-bg-layout);
+  color: var(--ant-text);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.more-module-item .anticon {
+  font-size: 20px;
+  color: var(--ant-color-primary);
+  flex-shrink: 0;
+}
+
+.more-module-item.active {
+  border-color: var(--ant-color-primary);
+  background: rgba(200, 109, 45, 0.12);
+  color: var(--ant-color-primary);
+}
+
+.more-module-item:active {
+  transform: scale(0.98);
+}
+
+/* ---------- Ajustes mobile ---------- */
+@media (max-width: 767px) {
+  .app-header {
+    height: 56px !important;
+    padding: 0 8px !important;
+  }
+
+  .app-content {
+    padding: 14px 12px;
+  }
+
+  .ant-card .ant-card-body {
+    padding: 16px;
+  }
+
+  .page-header {
+    margin-bottom: 14px;
+    gap: 10px;
+  }
+
+  .page-header-top {
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .page-header-main {
+    flex-basis: 100%;
+  }
+
+  .page-header-title.ant-typography {
+    font-size: 20px !important;
+    line-height: 1.25;
+  }
+
+  .page-header-subtitle {
+    display: block;
+    margin-left: 0;
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .page-header-actions {
+    width: 100%;
+  }
+
+  .page-header-actions > * {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .page-header-actions .ant-btn {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .insumos-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .insumos-toolbar .insumos-filter-select,
+  .insumos-toolbar .insumos-search,
+  .insumos-toolbar .insumos-search.ant-input-group-wrapper {
+    width: 100% !important;
+    max-width: 100%;
+  }
+
+  .insumos-toolbar-actions {
+    margin-left: 0;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .insumos-toolbar-actions .ant-btn {
+    flex: 1;
+    min-height: 44px;
+  }
+
+  .insumo-card-actions .ant-btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .load-more-wrap .ant-btn {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .table-card .ant-card-body {
+    padding: 0;
+  }
+
+  .react-doc-result .ant-card-body {
+    padding: 12px;
+  }
+
+  .insumo-details-modal .ant-modal {
+    max-width: calc(100vw - 16px) !important;
+    top: 12px;
+    margin: 0 auto;
+    padding-bottom: 12px;
+  }
+
+  .insumo-details-modal .ant-modal-content {
+    max-height: calc(100dvh - 24px);
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+  }
+
+  .insumo-details-modal .ant-modal-body {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .insumo-details-modal .ant-modal-footer {
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+
+  .insumo-details-modal .ant-modal-footer .ant-btn.ant-btn {
+    flex: 1 1 120px;
+    min-height: 44px;
+  }
+
+  .insumo-detail-info {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Modal em tela cheia (ModalWrapper) */
+  .modal-wrapper .ant-modal {
+    max-width: 100vw !important;
+    margin: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  .modal-wrapper .ant-modal-content {
+    max-width: 100vw !important;
+    min-width: 0;
+  }
+
+  .modal-wrapper .ant-modal-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .modal-wrapper .ant-modal-footer .ant-btn.ant-btn {
+    flex: 1 1 120px;
+    min-width: 0;
+    min-height: 44px;
+    margin-inline-start: 0 !important;
+    height: auto;
+    white-space: normal;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .modal-wrapper .ant-modal-title {
+    font-size: 16px;
+    line-height: 1.3;
+    padding-right: 28px;
+  }
+
+  .modal-wrapper .ant-modal-body {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Inputs com 16px evitam zoom automático no iOS */
+  .ant-input,
+  .ant-input-affix-wrapper .ant-input,
+  .ant-input-number-input,
+  .ant-select-selection-search-input,
+  .ant-select-selection-item,
+  .ant-select-selection-placeholder,
+  .ant-input-group-addon .ant-btn {
+    font-size: 16px;
+  }
+
+  .ant-pagination {
+    padding: 8px 4px;
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+
+  /* Tabela: rolagem horizontal confortável */
+  .ant-table-wrap .ant-table-content,
+  .ant-table-wrap .ant-table-body {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .ant-table-wrapper .ant-table-thead > tr > th,
+  .ant-table-wrapper .ant-table-tbody > tr > td {
+    white-space: nowrap;
+  }
+}
+
+/* Telas muito pequenas */
+@media (max-width: 359px) {
+  .app-bottom-nav-item .nav-label {
+    font-size: 9px;
+  }
+
+  .mobile-brand {
+    font-size: 13px;
+  }
+
+  .page-header-title.ant-typography {
+    font-size: 18px !important;
+  }
+
+  .insumo-card .ant-card-body {
+    padding: 12px !important;
+  }
+
+  .insumo-card-metrics,
+  .insumo-card-info,
+  .insumo-card-details,
+  .insumo-list-metrics {
+    grid-template-columns: 1fr !important;
+  }
+
+  .insumo-card-cost-value {
+    font-size: 20px !important;
+  }
+
+  .insumo-list-row {
+    padding: 12px;
+  }
+
+  .modal-wrapper .ant-modal-footer {
+    flex-direction: column-reverse;
+  }
+
+  .modal-wrapper .ant-modal-footer .ant-btn.ant-btn {
+    width: 100%;
+    flex: 0 0 auto;
+  }
+}
+
+/* Print styles */
+@media print {
+  .ant-layout-sider,
+  .ant-layout-header,
+  .ant-btn,
+  .ant-dropdown-trigger,
+  .ant-pagination {
+    display: none !important;
+  }
+
+  .ant-layout-content {
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .ant-card, .ant-table-container {
+    break-inside: avoid;
+    box-shadow: none !important;
+    border: 1px solid #d9d9d9 !important;
+  }
+}

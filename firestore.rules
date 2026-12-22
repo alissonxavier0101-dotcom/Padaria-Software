@@ -242,6 +242,7 @@ service cloud.firestore {
     match /clientes/{clienteId} {
       allow get, list: if isSignedIn();
       allow create: if isSignedIn() && isValidId(clienteId) && isValidCliente(incoming());
+      allow delete: if isSignedIn() && isValidId(clienteId);
     }
 
     match /vendas/{vendaId} {
@@ -288,6 +289,7 @@ service cloud.firestore {
       allow update: if isSignedIn() && isValidId(pedidoId) &&
         isValidPedido(incoming()) &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isSignedIn() && isValidId(pedidoId);
     }
 
     match /movimentacoesFinanceiras/{movimentacaoId} {

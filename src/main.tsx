@@ -1,4 +1,5 @@
-import {createRoot} from 'react-dom/client';
+import '@ant-design/compatible';
+import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
 
