@@ -212,7 +212,7 @@ export default function ReceitasPage() {
           <Card size="small" className="kpi-card">
             <Statistic
               title="Custo médio / unidade"
-              value={formatarMoeda(receitas.length ? metricas.custoMedio / receitas.length : 0)}
+              value={formatarMoeda(metricas.custoMedio)}
               loading={loading}
             />
           </Card>
@@ -221,7 +221,7 @@ export default function ReceitasPage() {
           <Card size="small" className="kpi-card">
             <Statistic
               title="Preço médio de venda"
-              value={formatarMoeda(receitas.length ? metricas.precoMedio / receitas.length : 0)}
+              value={formatarMoeda(metricas.precoMedio)}
               loading={loading}
             />
           </Card>

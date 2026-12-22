@@ -28,6 +28,7 @@ import {
 } from 'antd';
 import { BrazilianInputNumber } from '../../common';
 import { normalizarTextoBusca } from '../../../utils/search';
+import { validarValorNaoNegativo, validarValorPositivo } from '../../../utils/validation';
 import {
   EditOutlined,
   DeleteOutlined,
@@ -257,7 +258,13 @@ function InsumoFormModal({ open, onClose, initialData, fornecedores, insumos, on
           />
         </Form.Item>
 
-        <Form.Item name="packageQty" label="Qtd. da Embalagem" rules={[{ required: true, type: 'number', min: 0.001, message: 'Informe uma quantidade de embalagem válida.' }]}>
+        <Form.Item name="packageQty" label="Qtd. da Embalagem" rules={[
+          { required: true, message: 'Informe uma quantidade de embalagem válida.' },
+          ({ getFieldValue }: { getFieldValue: (name: string) => unknown }) => {
+            const err = validarValorPositivo(getFieldValue('packageQty'), 'quantidade da embalagem');
+            return err ? Promise.reject(err) : Promise.resolve();
+          }
+        ] as any}>
           <BrazilianInputNumber min={0.001} step={0.001} style={{ width: '100%' }} inputMode="decimal" placeholder="Ex: 5, 500 ou 100" />
         </Form.Item>
 
@@ -268,15 +275,33 @@ function InsumoFormModal({ open, onClose, initialData, fornecedores, insumos, on
           />
         </Form.Item>
 
-        <Form.Item name="stock" label="Quantidade Atual em Estoque" rules={[{ required: true, type: 'number', min: 0, message: 'Informe um estoque válido.' }]}>
+        <Form.Item name="stock" label="Quantidade Atual em Estoque" rules={[
+          { required: true, message: 'Informe um estoque válido.' },
+          ({ getFieldValue }: { getFieldValue: (name: string) => unknown }) => {
+            const err = validarValorNaoNegativo(getFieldValue('stock'), 'estoque atual');
+            return err ? Promise.reject(err) : Promise.resolve();
+          }
+        ] as any}>
           <BrazilianInputNumber min={0} step={0.001} style={{ width: '100%' }} inputMode="decimal" placeholder="Ex: 5" />
         </Form.Item>
 
-        <Form.Item name="minStock" label="Estoque Mínimo para Alerta" rules={[{ required: true, type: 'number', min: 0, message: 'Informe um estoque mínimo válido.' }]}>
+        <Form.Item name="minStock" label="Estoque Mínimo para Alerta" rules={[
+          { required: true, message: 'Informe um estoque mínimo válido.' },
+          ({ getFieldValue }: { getFieldValue: (name: string) => unknown }) => {
+            const err = validarValorNaoNegativo(getFieldValue('minStock'), 'estoque mínimo');
+            return err ? Promise.reject(err) : Promise.resolve();
+          }
+        ] as any}>
           <BrazilianInputNumber min={0} step={0.001} style={{ width: '100%' }} inputMode="decimal" placeholder="Ex: 1" />
         </Form.Item>
 
-        <Form.Item name="price" label="Preço Pago Total (R$)" rules={[{ required: true, type: 'number', min: 0.01, message: 'Informe um preço maior que zero.' }]}>
+        <Form.Item name="price" label="Preço Pago Total (R$)" rules={[
+          { required: true, message: 'Informe um preço maior que zero.' },
+          ({ getFieldValue }: { getFieldValue: (name: string) => unknown }) => {
+            const err = validarValorPositivo(getFieldValue('price'), 'preço');
+            return err ? Promise.reject(err) : Promise.resolve();
+          }
+        ] as any}>
           <BrazilianInputNumber min={0.01} step={0.01} precision={2} prefix="R$" style={{ width: '100%' }} inputMode="decimal" placeholder="0,00" />
         </Form.Item>
 

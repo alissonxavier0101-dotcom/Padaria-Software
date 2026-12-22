@@ -14,6 +14,15 @@ interface BrazilianInputNumberProps extends InputNumberProps {
   groupSeparator?: string;
 }
 
+// Parser que remove separador de milhar (ponto) e troca vírgula decimal por ponto
+const brazilianParser = (value: string | undefined): number => {
+  if (!value) return NaN;
+  // Remove pontos (separador de milhar) e troca vírgula por ponto
+  const normalized = value.replace(/\./g, '').replace(',', '.');
+  const parsed = Number(normalized);
+  return Number.isFinite(parsed) ? parsed : NaN;
+};
+
 export const BrazilianInputNumber = forwardRef<RcInputNumberRef, BrazilianInputNumberProps>(
   (props, ref) => {
     return (
@@ -21,6 +30,7 @@ export const BrazilianInputNumber = forwardRef<RcInputNumberRef, BrazilianInputN
         ref={ref}
         decimalSeparator=","
         groupSeparator="."
+        parser={brazilianParser}
         {...props}
       />
     );

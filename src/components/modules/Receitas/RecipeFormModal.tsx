@@ -59,6 +59,7 @@ interface RecipeFormValues {
   custoAgua?: number;
   valorHoraMaoDeObra?: number;
   unidadesPerdidas?: number;
+  _ingredients?: string; // virtual field for validation error display
 }
 
 export default function RecipeFormModal({
@@ -340,11 +341,14 @@ export default function RecipeFormModal({
     const rend = Number(values.rendimento);
     const perdidas = Number(values.unidadesPerdidas) || 0;
     if (itensCalculados.length === 0) {
+      // Set form error on a virtual field to show at top of modal
+      form.setFields([{ name: '_ingredients', errors: ['Adicione pelo menos um ingrediente ou embalagem à receita.'] }]);
       // Scroll to ingredients section
       ingredientsCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      message.warning('Adicione pelo menos um ingrediente ou embalagem à receita.');
       return;
     }
+    // Clear ingredients error if it was set before
+    form.setFields([{ name: '_ingredients', errors: [] }]);
     if (rend <= 0) {
       form.setFields([{ name: 'rendimento', errors: ['O rendimento deve ser maior que zero.'] }]);
       return;
@@ -432,6 +436,15 @@ export default function RecipeFormModal({
       forceRender
     >
       <Form form={form} layout="vertical" requiredMark="optional" autoComplete="off">
+        {/* Ingredients validation error */}
+        <Form.Item name="_ingredients" noStyle shouldUpdate>
+          {({ getFieldError }) => {
+            const errors = getFieldError('_ingredients');
+            return errors?.length ? (
+              <Alert type="error" showIcon message={errors.join(', ')} style={{ marginBottom: 16 }} />
+            ) : null;
+          }}
+        </Form.Item>
         <Row gutter={12}>
           <Col xs={24} sm={14}>
             <Form.Item
