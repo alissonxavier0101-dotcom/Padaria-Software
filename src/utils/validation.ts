@@ -44,6 +44,48 @@ export function paraNumero(valor: unknown): number {
   return Number.NaN;
 }
 
+/**
+ * Converte string no formato brasileiro (1.234,56 ou 12,34) para number.
+ * Remove pontos (separador de milhar) e troca vírgula por ponto.
+ * Se não houver vírgula, trata ponto como separador decimal padrão.
+ */
+export function paraNumeroBR(valor: unknown): number {
+  if (typeof valor === 'number') return valor;
+  if (typeof valor === 'string') {
+    const texto = valor.trim();
+    if (!texto) return Number.NaN;
+    
+    // Se tem vírgula, assume formato brasileiro: remove pontos (milhar) e troca vírgula por ponto
+    if (texto.includes(',')) {
+      const normalizado = texto.replace(/\./g, '').replace(',', '.');
+      const parsed = Number(normalizado);
+      return Number.isFinite(parsed) ? parsed : Number.NaN;
+    }
+    
+    // Se não tem vírgula mas tem ponto, pode ser decimal padrão (1.5) ou milhar (1.000)
+    // Heurística: se tem ponto e não tem vírgula, e a parte após o último ponto tem 3 dígitos, assume milhar
+    // Caso contrário, assume decimal
+    if (texto.includes('.')) {
+      const partes = texto.split('.');
+      const ultimaParte = partes[partes.length - 1];
+      if (ultimaParte.length === 3 && partes.length > 1) {
+        // Provavelmente separador de milhar (ex: 1.000)
+        const normalizado = texto.replace(/\./g, '');
+        const parsed = Number(normalizado);
+        return Number.isFinite(parsed) ? parsed : Number.NaN;
+      }
+      // Caso contrário, assume decimal padrão (ex: 1.5, 12.34)
+      const parsed = Number(texto);
+      return Number.isFinite(parsed) ? parsed : Number.NaN;
+    }
+    
+    // Apenas números inteiros
+    const parsed = Number(texto);
+    return Number.isFinite(parsed) ? parsed : Number.NaN;
+  }
+  return Number.NaN;
+}
+
 export function contarDigitos(valor: unknown): number {
   return paraTexto(valor).replace(/\D/g, '').length;
 }
@@ -81,23 +123,23 @@ export function validarQuantidadePositiva(
   opcoes: { inteiro?: boolean; rotulo?: string } = {}
 ): string | null {
   const rotulo = opcoes.rotulo || 'quantidade';
-  const numero = paraNumero(valor);
-  if (!Number.isFinite(numero)) return `Informe uma ${rotulo} válida.`;
+  const numero = paraNumeroBR(valor);
+  if (!Number.isFinite(numero)) return `Informe uma ${rotulo} válida.`
   if (numero <= 0) return `A ${rotulo} deve ser maior que zero.`;
-  if (opcoes.inteiro && !Number.isInteger(numero)) return `A ${rotulo} deve ser um número inteiro.`;
+  if (opcoes.inteiro && !Number.isInteger(numero)) return `A ${rotulo} deve ser um número inteiro.`
   return null;
 }
 
 export function validarValorNaoNegativo(valor: unknown, rotulo = 'valor'): string | null {
-  const numero = paraNumero(valor);
-  if (!Number.isFinite(numero)) return `Informe um ${rotulo} válido.`;
-  if (numero < 0) return `O ${rotulo} não pode ser negativo.`;
+  const numero = paraNumeroBR(valor);
+  if (!Number.isFinite(numero)) return `Informe um ${rotulo} válido.`
+  if (numero < 0) return `O ${rotulo} não pode ser negativo.`
   return null;
 }
 
 export function validarValorPositivo(valor: unknown, rotulo = 'valor'): string | null {
-  const numero = paraNumero(valor);
-  if (!Number.isFinite(numero)) return `Informe um ${rotulo} válido.`;
+  const numero = paraNumeroBR(valor);
+  if (!Number.isFinite(numero)) return `Informe um ${rotulo} válido.`
   if (numero <= 0) return `O ${rotulo} deve ser maior que zero.`;
   return null;
 }
@@ -108,10 +150,10 @@ export function validarInteiroNoIntervalo(
   maximo: number,
   rotulo: string
 ): string | null {
-  const numero = paraNumero(valor);
+  const numero = paraNumeroBR(valor);
   if (!Number.isFinite(numero)) return `Informe ${rotulo}.`;
   if (!Number.isInteger(numero) || numero < minimo || numero > maximo) {
-    return `${rotulo} deve ser um número inteiro entre ${minimo} e ${maximo}.`;
+    return `${rotulo} deve ser um número inteiro entre ${minimo} e ${maximo}.`
   }
   return null;
 }
