@@ -45,7 +45,7 @@ import {
   formatDateBR,
   todayISO,
 } from '../../../utils/format';
-import { validarPedido, validarDataISO, validarDataNaoFutura } from '../../../utils/validation';
+import { validarPedido, validarDataISO, validarDataNaoFutura, paraNumeroBR } from '../../../utils/validation';
 
 
 import { correspondeBusca } from '../../../utils/search';
@@ -99,12 +99,18 @@ function PedidoCreateModal({
     const cliente = clientes.find((c) => c.id === values.clienteId);
     const receita = receitas.find((r) => r.id === values.produtoId);
     const dataEntrega = values.dataEntrega ? values.dataEntrega.format('YYYY-MM-DD') : '';
+    const quantidade = paraNumeroBR(values.quantidade);
+    if (!Number.isFinite(quantidade) || quantidade <= 0) {
+      form.setFields([{ name: 'quantidade', errors: ['Informe uma quantidade válida.'] }]);
+      message.warning('Informe uma quantidade válida.');
+      return;
+    }
     const erros = validarPedido({
       clienteId: values.clienteId,
       clienteNome: cliente?.nome || '',
       produtoId: values.produtoId,
       produtoNome: receita?.nome || '',
-      quantidade: values.quantidade,
+      quantidade,
       dataEntrega,
       status: values.status,
       observacoes: values.observacoes || '',
@@ -127,7 +133,7 @@ function PedidoCreateModal({
         clienteNome: cliente!.nome,
         produtoId: receita!.id,
         produtoNome: receita!.nome,
-        quantidade: Number(values.quantidade),
+        quantidade,
         dataEntrega,
         status: values.status || 'pendente',
         observacoes: (values.observacoes || '').trim(),

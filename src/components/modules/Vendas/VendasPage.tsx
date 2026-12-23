@@ -48,7 +48,7 @@ import {
   round2,
   todayISO,
 } from '../../../utils/format';
-import { validarDataISO, validarDataNaoFutura } from '../../../utils/validation';
+import { validarDataISO, validarDataNaoFutura, paraNumeroBR } from '../../../utils/validation';
 import { formatarMoeda } from '../../../utils/costCalculator';
 
 
@@ -136,8 +136,18 @@ function VendaCreateModal({
     const receita = receitas.find((r) => r.id === values.produtoId);
     const cliente = values.clienteId ? clientes.find((c) => c.id === values.clienteId) : null;
     const dataISO = values.data ? values.data.format('YYYY-MM-DD') : '';
-    const qtd = Number(values.quantidade);
-    const preco = Number(values.valorUnitario);
+    const qtd = paraNumeroBR(values.quantidade);
+    const preco = paraNumeroBR(values.valorUnitario);
+    if (!Number.isFinite(qtd) || qtd <= 0) {
+      form.setFields([{ name: 'quantidade', errors: ['Informe uma quantidade válida.'] }]);
+      message.warning('Informe uma quantidade válida.');
+      return;
+    }
+    if (!Number.isFinite(preco) || preco < 0) {
+      form.setFields([{ name: 'valorUnitario', errors: ['Informe um valor unitário válido.'] }]);
+      message.warning('Informe um valor unitário válido.');
+      return;
+    }
     const erros = validarVenda({
       produtoId: values.produtoId,
       produtoNome: receita?.nome || '',
@@ -371,8 +381,18 @@ function VendaEditModal({
     const produto = receita || produtoFallback;
     const cliente = values.clienteId ? clientes.find((c) => c.id === values.clienteId) : null;
     const dataISO = values.data ? values.data.format('YYYY-MM-DD') : '';
-    const qtd = Number(values.quantidade);
-    const preco = Number(values.valorUnitario);
+    const qtd = paraNumeroBR(values.quantidade);
+    const preco = paraNumeroBR(values.valorUnitario);
+    if (!Number.isFinite(qtd) || qtd <= 0) {
+      form.setFields([{ name: 'quantidade', errors: ['Informe uma quantidade válida.'] }]);
+      message.warning('Informe uma quantidade válida.');
+      return;
+    }
+    if (!Number.isFinite(preco) || preco < 0) {
+      form.setFields([{ name: 'valorUnitario', errors: ['Informe um valor unitário válido.'] }]);
+      message.warning('Informe um valor unitário válido.');
+      return;
+    }
 
     const erros = validarEdicaoVenda(
       {

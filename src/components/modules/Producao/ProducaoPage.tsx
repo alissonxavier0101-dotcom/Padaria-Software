@@ -69,6 +69,7 @@ import {
   validarTextoTamanho,
   validarDataISO,
   validarDataNaoFutura,
+  paraNumeroBR,
   FORMAS_PAGAMENTO,
   STATUS_VENDA,
 } from '../../../utils/validation';
@@ -210,8 +211,18 @@ function ProducaoCreateModal({
     const receitaSel = receitas.find((r) => r.id === values.receitaId);
     const cliente = values.clienteId ? clientes.find((c) => c.id === values.clienteId) : null;
     const dataISO = values.data ? values.data.format('YYYY-MM-DD') : '';
-    const qtdFornadas = Number(values.quantidade);
-    const precoVenda = Number(values.precoVendaUnitario);
+    const qtdFornadas = paraNumeroBR(values.quantidade);
+    const precoVenda = paraNumeroBR(values.precoVendaUnitario);
+    if (!Number.isFinite(qtdFornadas) || qtdFornadas <= 0) {
+      form.setFields([{ name: 'quantidade', errors: ['Informe uma quantidade válida.'] }]);
+      message.warning('Informe uma quantidade válida.');
+      return;
+    }
+    if (!Number.isFinite(precoVenda) || precoVenda < 0) {
+      form.setFields([{ name: 'precoVendaUnitario', errors: ['Informe um preço de venda válido.'] }]);
+      message.warning('Informe um preço de venda válido.');
+      return;
+    }
     const erros = validarProducao(
       {
         data: dataISO,
@@ -224,7 +235,6 @@ function ProducaoCreateModal({
     );
     if (!receitaSel) erros.receita = 'Selecione uma receita válida.';
     if (values.clienteId && !cliente) erros.cliente = 'O cliente selecionado não foi encontrado.';
-    if (!Number.isFinite(precoVenda) || precoVenda < 0) erros.preco = 'Informe um preço de venda válido.';
     if (Object.keys(erros).length > 0) {
       const fieldMap: Record<string, keyof ProducaoFormValues> = {
         data: 'data',
@@ -532,8 +542,18 @@ function ProducaoEditModal({
       return;
     }
     const dataISO = values.data ? values.data.format('YYYY-MM-DD') : '';
-    const qtd = Number(values.quantidadeProduzida);
-    const preco = Number(values.precoVendaUnitario);
+    const qtd = paraNumeroBR(values.quantidadeProduzida);
+    const preco = paraNumeroBR(values.precoVendaUnitario);
+    if (!Number.isFinite(qtd) || qtd <= 0) {
+      form.setFields([{ name: 'quantidadeProduzida', errors: ['Informe uma quantidade válida.'] }]);
+      message.warning('Informe uma quantidade válida.');
+      return;
+    }
+    if (!Number.isFinite(preco) || preco < 0) {
+      form.setFields([{ name: 'precoVendaUnitario', errors: ['Informe um preço válido.'] }]);
+      message.warning('Informe um preço válido.');
+      return;
+    }
     const cliente = values.clienteId ? clientes.find((c) => c.id === values.clienteId) : null;
     const clienteNome = cliente?.nome || 'Cliente avulso';
     const erros = validarEdicaoProducao(

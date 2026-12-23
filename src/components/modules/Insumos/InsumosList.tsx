@@ -28,7 +28,7 @@ import {
 } from 'antd';
 import { BrazilianInputNumber } from '../../common';
 import { normalizarTextoBusca, correspondeBusca } from '../../../utils/search';
-import { validarValorNaoNegativo, validarValorPositivo } from '../../../utils/validation';
+import { validarValorNaoNegativo, validarValorPositivo, paraNumeroBR } from '../../../utils/validation';
 import {
   EditOutlined,
   DeleteOutlined,
@@ -165,19 +165,41 @@ function InsumoFormModal({ open, onClose, initialData, fornecedores, insumos, on
 
     setLoading(true);
     try {
-      const packageQty = Number(values.packageQty) || 1;
-      const price = Number(values.price) || 0;
+      const packageQty = paraNumeroBR(values.packageQty);
+      const price = paraNumeroBR(values.price);
+      const stock = paraNumeroBR(values.stock);
+      const minStock = paraNumeroBR(values.minStock);
+      const conversionXicara = paraNumeroBR(values.conversionXicara);
+      const conversionColherSopa = paraNumeroBR(values.conversionColherSopa);
+      const conversionColherCha = paraNumeroBR(values.conversionColherCha);
+      const conversionUn = paraNumeroBR(values.conversionUn);
+
+      if (!Number.isFinite(packageQty) || packageQty <= 0) {
+        form.setFields([{ name: 'packageQty', errors: ['Informe uma quantidade de embalagem válida.'] }]);
+        message.warning('Informe uma quantidade de embalagem válida.');
+        return;
+      }
+      if (!Number.isFinite(price) || price < 0) {
+        form.setFields([{ name: 'price', errors: ['Informe um preço válido.'] }]);
+        message.warning('Informe um preço válido.');
+        return;
+      }
+
       const unitCost = price / packageQty;
       const selectedSupplier = fornecedores.find((f) => f.id === values.supplierId);
       const supplier = selectedSupplier?.name || initialData?.supplier || values.supplier || 'Não informado';
       const payload = {
         ...values,
         packageQty,
-        stock: Number(values.stock) || 0,
-        minStock: Number(values.minStock) || 0,
+        stock: Number.isFinite(stock) ? stock : 0,
+        minStock: Number.isFinite(minStock) ? minStock : 0,
         price,
         supplier,
         unitCost,
+        conversionXicara: Number.isFinite(conversionXicara) ? conversionXicara : undefined,
+        conversionColherSopa: Number.isFinite(conversionColherSopa) ? conversionColherSopa : undefined,
+        conversionColherCha: Number.isFinite(conversionColherCha) ? conversionColherCha : undefined,
+        conversionUn: Number.isFinite(conversionUn) ? conversionUn : undefined,
       };
 
       if (isEdit) {
