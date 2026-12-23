@@ -66,6 +66,7 @@ export function receitaToStockRecord(receita: ReceitaRecord): RecipeStockRecord 
       insumoId: item.insumoId ?? null,
       sourceType: item.sourceType,
       receitaId: item.receitaId,
+      insumoNome: item.insumoNome ?? item.insumoNome, // Nome do insumo para mensagens de erro
       quantidadeUsada: item.quantidadeUsada,
       unidadeUsada: item.unidadeUsada,
       conversoes: (item.conversoes as RecipeUnitConversions | null | undefined) ?? null,

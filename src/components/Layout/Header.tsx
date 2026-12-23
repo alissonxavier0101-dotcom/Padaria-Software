@@ -32,15 +32,6 @@ export default function Header({ user, onLogout, collapsed, onToggleSider, isMob
       ),
       key: 'profile',
     },
-    {
-      label: (
-        <Space>
-          <SettingOutlined />
-          <span>Configurações</span>
-        </Space>
-      ),
-      key: 'settings',
-    },
     { type: 'divider' as const },
     {
       label: (

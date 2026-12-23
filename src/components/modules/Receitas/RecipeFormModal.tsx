@@ -343,6 +343,8 @@ export default function RecipeFormModal({
     if (itensCalculados.length === 0) {
       // Set form error on a virtual field to show at top of modal
       form.setFields([{ name: '_ingredients', errors: ['Adicione pelo menos um ingrediente ou embalagem à receita.'] }]);
+      // Also show a message warning for immediate visibility
+      message.warning('Adicione pelo menos um ingrediente ou embalagem à receita.');
       // Scroll to ingredients section
       ingredientsCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;

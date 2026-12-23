@@ -43,8 +43,9 @@ import {
   STATUS_PEDIDO_LABELS,
   STATUS_PEDIDO_OPTIONS,
   formatDateBR,
+  todayISO,
 } from '../../../utils/format';
-import { validarPedido, validarDataISO } from '../../../utils/validation';
+import { validarPedido, validarDataISO, validarDataNaoFutura } from '../../../utils/validation';
 
 
 import { correspondeBusca } from '../../../utils/search';
@@ -210,8 +211,12 @@ function PedidoCreateModal({
                   const value = getFieldValue('dataEntrega');
                   if (!value) return Promise.resolve();
                   const dateStr = value ? formatDayjs(value, 'YYYY-MM-DD') : '';
-                  const err = validarDataISO(dateStr, 'data de entrega');
-                  return err ? Promise.reject(new Error(err)) : Promise.resolve();
+                  const err = validarDataNaoFutura(dateStr, todayISO(), 'data de entrega');
+                  if (err) {
+                    message.warning(err);
+                    return Promise.reject(new Error(err));
+                  }
+                  return Promise.resolve();
                 }
               ] as any}
             >

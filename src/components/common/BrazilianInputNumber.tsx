@@ -14,12 +14,39 @@ interface BrazilianInputNumberProps extends InputNumberProps {
   groupSeparator?: string;
 }
 
-// Parser que remove separador de milhar (ponto) e troca vírgula decimal por ponto
+/**
+ * Parser que lida com formato brasileiro (1.234,56) e decimal padrão (12.34)
+ * - Se tem vírgula: assume formato brasileiro (remove pontos, troca vírgula por ponto)
+ * - Se não tem vírgula mas tem ponto: assume decimal padrão (12.34) ou milhar (1.000)
+ *   Heurística: se parte após último ponto tem 3 dígitos = milhar, senão decimal
+ */
 const brazilianParser = (value: string | undefined): number => {
   if (!value) return NaN;
-  // Remove pontos (separador de milhar) e troca vírgula por ponto
-  const normalized = value.replace(/\./g, '').replace(',', '.');
-  const parsed = Number(normalized);
+  
+  // Se tem vírgula, assume formato brasileiro: remove pontos (milhar) e troca vírgula por ponto
+  if (value.includes(',')) {
+    const normalized = value.replace(/\./g, '').replace(',', '.');
+    const parsed = Number(normalized);
+    return Number.isFinite(parsed) ? parsed : NaN;
+  }
+  
+  // Se não tem vírgula mas tem ponto, pode ser decimal padrão (12.34) ou milhar (1.000)
+  if (value.includes('.')) {
+    const partes = value.split('.');
+    const ultimaParte = partes[partes.length - 1];
+    if (ultimaParte.length === 3 && partes.length > 1) {
+      // Provavelmente separador de milhar (ex: 1.000)
+      const normalized = value.replace(/\./g, '');
+      const parsed = Number(normalized);
+      return Number.isFinite(parsed) ? parsed : NaN;
+    }
+    // Caso contrário, assume decimal padrão (ex: 12.34, 1.5)
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : NaN;
+  }
+  
+  // Apenas números inteiros
+  const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : NaN;
 };
 

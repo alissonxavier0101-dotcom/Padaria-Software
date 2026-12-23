@@ -347,15 +347,19 @@ function ProducaoCreateModal({
           <Col xs={24} sm={8}>
             <Form.Item
               name="data"
-              label="Data da produ��ǜo"
+              label="Data da produção"
               rules={[
                 { required: true, message: 'Informe a data.' },
                 ({ getFieldValue }: { getFieldValue: (name: string) => any }) => {
                   const value = getFieldValue('data');
                   if (!value) return Promise.resolve();
                   const dateStr = value ? formatDayjs(value, 'YYYY-MM-DD') : '';
-                  const err = validarDataNaoFutura(dateStr, todayISO(), 'data da produ��ǜo');
-                  return err ? Promise.reject(new Error(err)) : Promise.resolve();
+                  const err = validarDataNaoFutura(dateStr, todayISO(), 'data da produção');
+                  if (err) {
+                    message.warning(err);
+                    return Promise.reject(new Error(err));
+                  }
+                  return Promise.resolve();
                 }
               ] as any}
             >

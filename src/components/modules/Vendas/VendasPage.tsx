@@ -263,7 +263,11 @@ function VendaCreateModal({
                   if (!value) return Promise.resolve();
                   const dateStr = value ? formatDayjs(value, 'YYYY-MM-DD') : '';
                   const err = validarDataNaoFutura(dateStr, todayISO(), 'data da venda');
-                  return err ? Promise.reject(new Error(err)) : Promise.resolve();
+                  if (err) {
+                    message.warning(err);
+                    return Promise.reject(new Error(err));
+                  }
+                  return Promise.resolve();
                 }
               ] as any}
             >
@@ -535,7 +539,11 @@ function VendaEditModal({
                     if (!value) return Promise.resolve();
                     const dateStr = value ? formatDayjs(value, 'YYYY-MM-DD') : '';
                     const err = validarDataNaoFutura(dateStr, todayISO(), 'data da venda');
-                    return err ? Promise.reject(new Error(err)) : Promise.resolve();
+                    if (err) {
+                      message.warning(err);
+                      return Promise.reject(new Error(err));
+                    }
+                    return Promise.resolve();
                   }
                 ] as any}
               >

@@ -27,7 +27,7 @@ import {
   message,
 } from 'antd';
 import { BrazilianInputNumber } from '../../common';
-import { normalizarTextoBusca } from '../../../utils/search';
+import { normalizarTextoBusca, correspondeBusca } from '../../../utils/search';
 import { validarValorNaoNegativo, validarValorPositivo } from '../../../utils/validation';
 import {
   EditOutlined,
@@ -240,7 +240,7 @@ function InsumoFormModal({ open, onClose, initialData, fornecedores, insumos, on
             showSearch
             placeholder="Selecione ou cadastre um fornecedor..."
             allowClear
-            filterOption={false}
+            filterOption={(input, option) => !!option && normalizarTextoBusca(input).split(' ').every(term => normalizarTextoBusca(option.label).includes(term))}
             notFoundContent={<span style={{ color: 'var(--ant-text-tertiary)' }}>Nenhum fornecedor encontrado — use o botão abaixo para cadastrar</span>}
             dropdownRender={(menu) => (
               <>
@@ -268,7 +268,7 @@ function InsumoFormModal({ open, onClose, initialData, fornecedores, insumos, on
           { required: true, message: 'Informe uma quantidade de embalagem válida.' },
           ({ getFieldValue }: { getFieldValue: (name: string) => unknown }) => {
             const value = getFieldValue('packageQty');
-            if (value === undefined || value === null || value === '') return Promise.resolve();
+            if (value === undefined || value === null || value === '' || Number.isNaN(value)) return Promise.resolve();
             const err = validarValorPositivo(value, 'quantidade da embalagem');
             return err ? Promise.reject(new Error(err)) : Promise.resolve();
           }
@@ -287,7 +287,7 @@ function InsumoFormModal({ open, onClose, initialData, fornecedores, insumos, on
           { required: true, message: 'Informe um estoque válido.' },
           ({ getFieldValue }: { getFieldValue: (name: string) => unknown }) => {
             const value = getFieldValue('stock');
-            if (value === undefined || value === null || value === '') return Promise.resolve();
+            if (value === undefined || value === null || value === '' || Number.isNaN(value)) return Promise.resolve();
             const err = validarValorNaoNegativo(value, 'estoque atual');
             return err ? Promise.reject(new Error(err)) : Promise.resolve();
           }
@@ -299,7 +299,7 @@ function InsumoFormModal({ open, onClose, initialData, fornecedores, insumos, on
           { required: true, message: 'Informe um estoque mínimo válido.' },
           ({ getFieldValue }: { getFieldValue: (name: string) => unknown }) => {
             const value = getFieldValue('minStock');
-            if (value === undefined || value === null || value === '') return Promise.resolve();
+            if (value === undefined || value === null || value === '' || Number.isNaN(value)) return Promise.resolve();
             const err = validarValorNaoNegativo(value, 'estoque mínimo');
             return err ? Promise.reject(new Error(err)) : Promise.resolve();
           }
@@ -311,7 +311,7 @@ function InsumoFormModal({ open, onClose, initialData, fornecedores, insumos, on
           { required: true, message: 'Informe um preço maior que zero.' },
           ({ getFieldValue }: { getFieldValue: (name: string) => unknown }) => {
             const value = getFieldValue('price');
-            if (value === undefined || value === null || value === '') return Promise.resolve();
+            if (value === undefined || value === null || value === '' || Number.isNaN(value)) return Promise.resolve();
             const err = validarValorPositivo(value, 'preço');
             return err ? Promise.reject(new Error(err)) : Promise.resolve();
           }
@@ -360,30 +360,35 @@ function InsumoFormModal({ open, onClose, initialData, fornecedores, insumos, on
       <Modal
         open={showCreateSupplier}
         onOk={async () => {
-          const supplierName = form.getFieldValue('newSupplierName')?.trim();
-          if (!supplierName) {
-            message.warning('Informe o nome do fornecedor.');
-            return;
-          }
-          // Check duplicate
-          const duplicate = fornecedores.some(
-            (f) => normalizarTextoBusca(f.name) === normalizarTextoBusca(supplierName)
-          );
-          if (duplicate) {
-            message.warning('Já existe um fornecedor com este nome.');
-            return;
-          }
-          setCreatingSupplier(true);
           try {
-            const newId = await createFornecedor({ name: supplierName });
-            form.setFieldsValue({ supplierId: newId });
-            setShowCreateSupplier(false);
-            form.setFieldValue('newSupplierName', '');
-            message.success('Fornecedor cadastrado com sucesso!');
-          } catch (e: any) {
-            message.error(e?.message || 'Não foi possível cadastrar o fornecedor.');
-          } finally {
-            setCreatingSupplier(false);
+            const values = await form.validateFields();
+            const supplierName = values.newSupplierName?.trim();
+            if (!supplierName) {
+              message.warning('Informe o nome do fornecedor.');
+              return;
+            }
+            // Check duplicate
+            const duplicate = fornecedores.some(
+              (f) => normalizarTextoBusca(f.name) === normalizarTextoBusca(supplierName)
+            );
+            if (duplicate) {
+              message.warning('Já existe um fornecedor com este nome.');
+              return;
+            }
+            setCreatingSupplier(true);
+            try {
+              const newId = await createFornecedor({ name: supplierName });
+              form.setFieldsValue({ supplierId: newId });
+              setShowCreateSupplier(false);
+              form.setFieldValue('newSupplierName', '');
+              message.success('Fornecedor cadastrado com sucesso!');
+            } catch (e: any) {
+              message.error(e?.message || 'Não foi possível cadastrar o fornecedor.');
+            } finally {
+              setCreatingSupplier(false);
+            }
+          } catch (err) {
+            // Validation failed, errors will be shown by the form
           }
         }}
         onCancel={() => {
@@ -653,7 +658,7 @@ export default function InsumosList() {
   // Filtros
   const filteredInsumos = insumos
     .filter(i => filterGroup === 'todos' || i.category === filterGroup)
-    .filter(i => !searchText || (i.name || '').toLowerCase().includes(searchText.toLowerCase()));
+    .filter(i => !searchText || correspondeBusca(searchText, [i.name, i.brand, i.supplier, i.equivalentName]));
 
   // Ordenação
   const sortedInsumos = [...filteredInsumos].sort((a, b) => {

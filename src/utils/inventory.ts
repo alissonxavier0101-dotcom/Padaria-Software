@@ -25,6 +25,7 @@ export interface RecipeStockIngredient {
   insumoId?: string | null;
   sourceType?: 'insumo' | 'receita';
   receitaId?: string;
+  insumoNome?: string; // Nome do insumo (para mensagens de erro)
   quantidadeUsada: number;
   unidadeUsada: string;
   conversoes?: RecipeUnitConversions | null;
@@ -178,7 +179,8 @@ export function calcularBaixaEstoque(
 
       if (!ingredient.insumoId) throw new Error('Um item da receita não está vinculado a um insumo.');
       const item = itemById.get(ingredient.insumoId);
-      if (!item) throw new Error(`O insumo "${ingredient.insumoId}" não foi encontrado no estoque.`);
+      const insumoDisplayName = ingredient.insumoNome || ingredient.insumoId || 'desconhecido';
+      if (!item) throw new Error(`O insumo "${insumoDisplayName}" não foi encontrado no estoque.`);
       const amount = convertStockQuantity(
         ingredient.quantidadeUsada * factor,
         ingredient.unidadeUsada,
