@@ -52,13 +52,16 @@ const brazilianParser = (value: string | undefined): number => {
 
 export const BrazilianInputNumber = forwardRef<RcInputNumberRef, BrazilianInputNumberProps>(
   (props, ref) => {
+    const { decimalSeparator, groupSeparator, ...restProps } = props;
+    // groupSeparator is not in Antd InputNumber types but works at runtime
     return (
       <AntdInputNumber
         ref={ref}
-        decimalSeparator=","
-        groupSeparator="."
+        decimalSeparator={decimalSeparator ?? ','}
+        // @ts-expect-error groupSeparator is supported at runtime but not in types
+        groupSeparator={groupSeparator ?? '.'}
         parser={brazilianParser}
-        {...props}
+        {...restProps}
       />
     );
   }

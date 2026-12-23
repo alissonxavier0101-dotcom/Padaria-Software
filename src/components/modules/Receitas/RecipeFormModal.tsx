@@ -42,6 +42,8 @@ import {
 import { formatQuantity, round2 } from '../../../utils/format';
 import type { CategoriaReceita } from '../../../utils/categoriasReceita';
 import { normalizarTextoBusca } from '../../../utils/search';
+import { paraNumeroBR } from '../../../utils/validation';
+import { regraNumero } from '../../../utils/formRules';
 
 interface RecipeFormValues {
   nome?: string;
@@ -168,25 +170,30 @@ export default function RecipeFormModal({
   );
 
   const totais = useMemo(() => {
-    const rend = Number(rendimento) > 0 ? Number(rendimento) : 1;
+    const rendBruto = paraNumeroBR(rendimento);
+    const rend = Number.isFinite(rendBruto) && rendBruto > 0 ? rendBruto : 1;
+    const numero = (valor: unknown) => {
+      const n = paraNumeroBR(valor);
+      return Number.isFinite(n) ? n : 0;
+    };
     return calcularTotaisReceita(itensCalculados as any, rend, {
-      custoEnergia: Number(custoEnergia) || 0,
-      custoAgua: Number(custoAgua) || 0,
-      tempoPreparoMin: Number(tempoPreparoMin) || 0,
-      valorHoraMaoDeObra: Number(valorHoraMaoDeObra) || 0,
-      unidadesPerdidas: Number(unidadesPerdidas) || 0,
+      custoEnergia: numero(custoEnergia),
+      custoAgua: numero(custoAgua),
+      tempoPreparoMin: numero(tempoPreparoMin),
+      valorHoraMaoDeObra: numero(valorHoraMaoDeObra),
+      unidadesPerdidas: numero(unidadesPerdidas),
     });
   }, [itensCalculados, rendimento, custoEnergia, custoAgua, tempoPreparoMin, valorHoraMaoDeObra, unidadesPerdidas]);
 
-  const lucroCalc = useMemo(
-    () =>
-      calcularLucroEPrecificacao(
-        totais.custoUnitario,
-        Number(margemLucroDesejada) || 0,
-        Number(precoVendaPraticado) > 0 ? Number(precoVendaPraticado) : undefined
-      ),
-    [totais.custoUnitario, margemLucroDesejada, precoVendaPraticado]
-  );
+  const lucroCalc = useMemo(() => {
+    const margem = paraNumeroBR(margemLucroDesejada);
+    const precoPraticado = paraNumeroBR(precoVendaPraticado);
+    return calcularLucroEPrecificacao(
+      totais.custoUnitario,
+      Number.isFinite(margem) ? margem : 0,
+      Number.isFinite(precoPraticado) && precoPraticado > 0 ? precoPraticado : undefined
+    );
+  }, [totais.custoUnitario, margemLucroDesejada, precoVendaPraticado]);
 
   const targetOptions = useMemo(() => {
     if (sourceType === 'insumo') {
@@ -235,7 +242,7 @@ export default function RecipeFormModal({
       message.warning(sourceType === 'insumo' ? 'Selecione um insumo.' : 'Selecione uma receita base.');
       return;
     }
-    const qty = Number(itemQty);
+    const qty = paraNumeroBR(itemQty);
     if (!Number.isFinite(qty) || qty <= 0) {
       message.warning('Informe uma quantidade maior que zero.');
       return;
@@ -329,29 +336,33 @@ export default function RecipeFormModal({
 
   const handleSubmit = async () => {
     if (submitting) return;
+    const semItens = itensCalculados.length === 0;
+    const mensagemSemItens = 'Adicione pelo menos um ingrediente ou embalagem à receita.';
+    if (semItens) {
+      // Mostra o motivo imediatamente, mesmo quando outros campos obrigatórios estão vazios.
+      form.setFields([{ name: '_ingredients', errors: [mensagemSemItens] }]);
+      message.warning(mensagemSemItens);
+      ingredientsCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
     let values: RecipeFormValues;
     try {
       values = await form.validateFields();
     } catch (error: any) {
+      if (semItens) {
+        form.setFields([{ name: '_ingredients', errors: [mensagemSemItens] }]);
+      }
       if (error?.errorFields) {
         message.error('Verifique os campos destacados antes de salvar.');
       }
       return;
     }
-    const rend = Number(values.rendimento);
-    const perdidas = Number(values.unidadesPerdidas) || 0;
-    if (itensCalculados.length === 0) {
-      // Set form error on a virtual field to show at top of modal
-      form.setFields([{ name: '_ingredients', errors: ['Adicione pelo menos um ingrediente ou embalagem à receita.'] }]);
-      // Also show a message warning for immediate visibility
-      message.warning('Adicione pelo menos um ingrediente ou embalagem à receita.');
-      // Scroll to ingredients section
-      ingredientsCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      return;
-    }
+    if (semItens) return;
     // Clear ingredients error if it was set before
     form.setFields([{ name: '_ingredients', errors: [] }]);
-    if (rend <= 0) {
+    const rend = paraNumeroBR(values.rendimento);
+    const perdidasRaw = paraNumeroBR(values.unidadesPerdidas);
+    const perdidas = Number.isFinite(perdidasRaw) ? perdidasRaw : 0;
+    if (!Number.isFinite(rend) || rend <= 0) {
       form.setFields([{ name: 'rendimento', errors: ['O rendimento deve ser maior que zero.'] }]);
       return;
     }
@@ -371,6 +382,16 @@ export default function RecipeFormModal({
       return;
     }
 
+    const numeroOuNulo = (valor: unknown): number | null => {
+      if (valor === undefined || valor === null || valor === '') return null;
+      const n = paraNumeroBR(valor);
+      return Number.isFinite(n) ? n : null;
+    };
+    const numeroOuZero = (valor: unknown): number => {
+      const n = paraNumeroBR(valor);
+      return Number.isFinite(n) ? n : 0;
+    };
+
     const payload = {
       nome: (values.nome || '').trim(),
       categoria: values.categoria || categorias[0]?.id || 'outros',
@@ -378,9 +399,9 @@ export default function RecipeFormModal({
       rendimentoUnidade: (values.rendimentoUnidade || 'unidades').trim(),
       descricao: (values.descricao || '').trim(),
       modoPreparo: (values.modoPreparo || '').trim(),
-      tempoPreparoMin: values.tempoPreparoMin ?? null,
-      tempoFornoMin: values.tempoFornoMin ?? null,
-      temperaturaFornoC: values.temperaturaFornoC ?? null,
+      tempoPreparoMin: numeroOuNulo(values.tempoPreparoMin),
+      tempoFornoMin: numeroOuNulo(values.tempoFornoMin),
+      temperaturaFornoC: numeroOuNulo(values.temperaturaFornoC),
       fotoDataUrl: receita?.fotoDataUrl ?? null,
       itens: itensCalculados,
       gruposIngredientes: recipeGroups,
@@ -392,10 +413,10 @@ export default function RecipeFormModal({
       custoIndireto: totais.custoIndireto,
       custoTotal: totais.custoTotal,
       custoUnitario: totais.custoUnitario,
-      valorHoraMaoDeObra: Number(values.valorHoraMaoDeObra) || 0,
+      valorHoraMaoDeObra: numeroOuZero(values.valorHoraMaoDeObra),
       unidadesPerdidas: perdidas,
       unidadesVendaveis: totais.unidadesVendaveis,
-      margemLucroDesejada: Number(values.margemLucroDesejada) || 0,
+      margemLucroDesejada: numeroOuZero(values.margemLucroDesejada),
       precoVendaSugerido: lucroCalc.precoSugerido,
       precoVendaPraticado: lucroCalc.precoFinal,
       lucroPorUnidade: lucroCalc.lucroPorUnidade,
@@ -478,18 +499,10 @@ export default function RecipeFormModal({
               label="Rendimento da fornada"
               rules={[
                 { required: true, message: 'Informe o rendimento.' },
-                {
-                  validator: (_, value) => {
-                    const n = Number(value);
-                    if (!Number.isFinite(n) || n <= 0) {
-                      return Promise.reject(new Error('O rendimento deve ser maior que zero.'));
-                    }
-                    return Promise.resolve();
-                  },
-                },
+                regraNumero('rendimento', { artigo: 'o' }),
               ]}
             >
-              <BrazilianInputNumber min={0.001} step={1} style={{ width: '100%' }} inputMode="decimal" />
+              <BrazilianInputNumber step={1} style={{ width: '100%' }} inputMode="decimal" />
             </Form.Item>
           </Col>
           <Col xs={12} sm={8}>
@@ -508,9 +521,12 @@ export default function RecipeFormModal({
             <Form.Item
               name="margemLucroDesejada"
               label="Margem desejada (%)"
-              rules={[{ required: true, message: 'Informe a margem.' }]}
+              rules={[
+                { required: true, message: 'Informe a margem.' },
+                regraNumero('margem', { artigo: 'a', permitirZero: true }),
+              ]}
             >
-              <BrazilianInputNumber min={0} step={1} style={{ width: '100%' }} inputMode="decimal" />
+              <BrazilianInputNumber step={1} style={{ width: '100%' }} inputMode="decimal" />
             </Form.Item>
           </Col>
           <Col xs={12} sm={4}>
@@ -518,9 +534,12 @@ export default function RecipeFormModal({
               name="precoVendaPraticado"
               label="Preço praticado (R$)"
               tooltip="Deixe 0 para usar o preço sugerido pela margem desejada."
-              rules={[{ required: true, message: 'Informe o preço.' }]}
+              rules={[
+                { required: true, message: 'Informe o preço.' },
+                regraNumero('preço', { artigo: 'o', permitirZero: true }),
+              ]}
             >
-              <BrazilianInputNumber min={0} step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
+              <BrazilianInputNumber step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
             </Form.Item>
           </Col>
         </Row>
@@ -548,50 +567,66 @@ export default function RecipeFormModal({
               children: (
                 <Row gutter={12}>
                   <Col xs={12} sm={8}>
-                    <Form.Item name="tempoPreparoMin" label="Tempo de preparo (min)">
-                      <BrazilianInputNumber min={0} step={1} style={{ width: '100%' }} inputMode="decimal" />
+                    <Form.Item
+                      name="tempoPreparoMin"
+                      label="Tempo de preparo (min)"
+                      rules={[regraNumero('tempo de preparo', { artigo: 'o', permitirZero: true })]}
+                    >
+                      <BrazilianInputNumber step={1} style={{ width: '100%' }} inputMode="decimal" />
                     </Form.Item>
                   </Col>
                   <Col xs={12} sm={8}>
-                    <Form.Item name="tempoFornoMin" label="Tempo de forno (min)">
-                      <BrazilianInputNumber min={0} step={1} style={{ width: '100%' }} inputMode="decimal" />
+                    <Form.Item
+                      name="tempoFornoMin"
+                      label="Tempo de forno (min)"
+                      rules={[regraNumero('tempo de forno', { artigo: 'o', permitirZero: true })]}
+                    >
+                      <BrazilianInputNumber step={1} style={{ width: '100%' }} inputMode="decimal" />
                     </Form.Item>
                   </Col>
                   <Col xs={12} sm={8}>
-                    <Form.Item name="temperaturaFornoC" label="Temperatura do forno (°C)">
-                      <BrazilianInputNumber min={0} step={1} style={{ width: '100%' }} inputMode="decimal" />
+                    <Form.Item
+                      name="temperaturaFornoC"
+                      label="Temperatura do forno (°C)"
+                      rules={[regraNumero('temperatura do forno', { artigo: 'a', permitirZero: true })]}
+                    >
+                      <BrazilianInputNumber step={1} style={{ width: '100%' }} inputMode="decimal" />
                     </Form.Item>
                   </Col>
                   <Col xs={12} sm={6}>
-                    <Form.Item name="custoEnergia" label="Energia (R$/fornada)">
-                      <BrazilianInputNumber min={0} step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
+                    <Form.Item
+                      name="custoEnergia"
+                      label="Energia (R$/fornada)"
+                      rules={[regraNumero('custo de energia', { artigo: 'o', permitirZero: true })]}
+                    >
+                      <BrazilianInputNumber step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
                     </Form.Item>
                   </Col>
                   <Col xs={12} sm={6}>
-                    <Form.Item name="custoAgua" label="Água (R$/fornada)">
-                      <BrazilianInputNumber min={0} step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
+                    <Form.Item
+                      name="custoAgua"
+                      label="Água (R$/fornada)"
+                      rules={[regraNumero('custo de água', { artigo: 'o', permitirZero: true })]}
+                    >
+                      <BrazilianInputNumber step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
                     </Form.Item>
                   </Col>
                   <Col xs={12} sm={6}>
-                    <Form.Item name="valorHoraMaoDeObra" label="Mão de obra (R$/hora)">
-                      <BrazilianInputNumber min={0} step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
+                    <Form.Item
+                      name="valorHoraMaoDeObra"
+                      label="Mão de obra (R$/hora)"
+                      rules={[regraNumero('valor da mão de obra', { artigo: 'o', permitirZero: true })]}
+                    >
+                      <BrazilianInputNumber step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
                     </Form.Item>
                   </Col>
                   <Col xs={12} sm={6}>
                     <Form.Item
                       name="unidadesPerdidas"
                       label="Unidades perdidas"
-                      rules={[
-                        {
-                          validator: (_, value) => {
-                            const v = Number(value) || 0;
-                            if (v < 0) return Promise.reject(new Error('Não pode ser negativo.'));
-                            return Promise.resolve();
-                          },
-                        },
-                      ]}
+                      rules={[regraNumero('quantidade de unidades perdidas', { artigo: 'a', permitirZero: true })]}
                     >
-                      <BrazilianInputNumber min={0} step={1} style={{ width: '100%' }} inputMode="decimal" />
+                      <BrazilianInputNumber step={1} style={{ width: '100%' }} inputMode="decimal" />
                     </Form.Item>
                   </Col>
                 </Row>
@@ -672,11 +707,10 @@ export default function RecipeFormModal({
                 Quantidade
               </Typography.Text>
               <BrazilianInputNumber
-                min={0.0001}
                 step={1}
                 style={{ width: '100%' }}
                 value={itemQty}
-                onChange={(v) => setItemQty(v as number | null)}
+                onChange={(v: number | string | null) => setItemQty(typeof v === 'number' ? v : v === null ? null : Number(v))}
                 inputMode="decimal"
               />
             </Col>

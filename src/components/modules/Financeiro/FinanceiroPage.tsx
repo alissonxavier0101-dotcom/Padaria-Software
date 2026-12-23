@@ -4,7 +4,6 @@ import {
   Button,
   Card,
   Col,
-  DatePicker,
   Empty,
   Form,
   Input,
@@ -20,7 +19,7 @@ import {
   Typography,
   message,
 } from 'antd';
-import { BrazilianInputNumber } from '../../common';
+import { BrazilianInputNumber, DateField } from '../../common';
 import {
   ArrowDownOutlined,
   ArrowUpOutlined,
@@ -48,6 +47,7 @@ import {
   CATEGORIA_FINANCEIRA_LABELS,
   CATEGORIAS_ENTRADA_OPTIONS,
   CATEGORIAS_SAIDA_OPTIONS,
+  dayjsParaISO,
   formatDateBR,
   round2,
   todayISO,
@@ -57,8 +57,10 @@ import { calcularResumoFinanceiro } from '../../../utils/finance';
 import {
   validarDespesaFixa,
   validarMovimentacaoFinanceira,
+  paraNumeroBR,
   paraTexto,
 } from '../../../utils/validation';
+import { regraInteiroNoIntervalo, regraNumero } from '../../../utils/formRules';
 import { correspondeBusca } from '../../../utils/search';
 
 interface TransacaoFormValues {
@@ -112,12 +114,13 @@ function TransacaoModal({
     } catch {
       return;
     }
-    const dataISO = values.data ? values.data.format('YYYY-MM-DD') : '';
+    const dataISO = dayjsParaISO(values.data);
+    const valor = paraNumeroBR(values.valor);
     const erros = validarMovimentacaoFinanceira({
       tipo: values.tipo,
       categoria: values.categoria,
       descricao: values.descricao,
-      valor: values.valor,
+      valor,
       data: dataISO,
     });
     if (Object.keys(erros).length > 0) {
@@ -135,7 +138,7 @@ function TransacaoModal({
         tipo: paraTexto(values.tipo),
         categoria: paraTexto(values.categoria),
         descricao: paraTexto(values.descricao),
-        valor: round2(Number(values.valor)),
+        valor: round2(valor),
         data: dataISO,
       });
       message.success('Movimentação registrada no fluxo de caixa.');
@@ -204,19 +207,22 @@ function TransacaoModal({
             <Form.Item
               name="valor"
               label="Valor (R$)"
-              rules={[{ required: true, message: 'Informe o valor.' }]}
+              rules={[
+                { required: true, message: 'Informe o valor.' },
+                regraNumero('valor', { artigo: 'o' }),
+              ]}
             >
-              <BrazilianInputNumber min={0.01} step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
+              <BrazilianInputNumber step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
             </Form.Item>
           </Col>
           <Col xs={24} sm={12}>
-            <Form.Item
+            <DateField
               name="data"
               label="Data"
-              rules={[{ required: true, message: 'Informe a data.' }]}
-            >
-              <DatePicker format="DD/MM/YYYY" style={{ width: '100%' }} allowClear={false} />
-            </Form.Item>
+              campo="data"
+              policy="maxAnos"
+              resetKey={open}
+            />
           </Col>
         </Row>
       </Form>
@@ -256,10 +262,12 @@ function DespesaFixaModal({
     } catch {
       return;
     }
+    const valorMensal = paraNumeroBR(values.valorMensal);
+    const diaVencimento = paraNumeroBR(values.diaVencimento);
     const erros = validarDespesaFixa({
       nome: values.nome,
-      valorMensal: values.valorMensal,
-      diaVencimento: values.diaVencimento,
+      valorMensal,
+      diaVencimento,
     });
     if (Object.keys(erros).length > 0) {
       form.setFields(
@@ -277,8 +285,8 @@ function DespesaFixaModal({
     try {
       await firestoreModules.createDespesaFixa({
         nome: paraTexto(values.nome),
-        valorMensal: round2(Number(values.valorMensal)),
-        diaVencimento: Number(values.diaVencimento),
+        valorMensal: round2(valorMensal),
+        diaVencimento,
       });
       message.success('Despesa fixa cadastrada.');
       onClose();
@@ -318,18 +326,24 @@ function DespesaFixaModal({
             <Form.Item
               name="valorMensal"
               label="Valor mensal (R$)"
-              rules={[{ required: true, message: 'Informe o valor mensal.' }]}
+              rules={[
+                { required: true, message: 'Informe o valor mensal.' },
+                regraNumero('valor mensal', { artigo: 'o' }),
+              ]}
             >
-              <BrazilianInputNumber min={0.01} step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
+              <BrazilianInputNumber step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
             </Form.Item>
           </Col>
           <Col xs={24} sm={10}>
             <Form.Item
               name="diaVencimento"
               label="Dia do vencimento"
-              rules={[{ required: true, message: 'Informe o dia do vencimento.' }]}
+              rules={[
+                { required: true, message: 'Informe o dia do vencimento.' },
+                regraInteiroNoIntervalo('dia do vencimento', 1, 31),
+              ]}
             >
-              <BrazilianInputNumber min={1} max={31} precision={0} step={1} style={{ width: '100%' }} inputMode="numeric" />
+              <BrazilianInputNumber step={1} style={{ width: '100%' }} inputMode="numeric" />
             </Form.Item>
           </Col>
         </Row>

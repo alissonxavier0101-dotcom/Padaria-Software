@@ -102,7 +102,17 @@ export function useFornecedores(): UseFornecedoresReturn {
   const createFornecedor = async (data: FornecedorInput): Promise<string> => {
     try {
       setError(null);
-      return await firestore.createFornecedor(data);
+      const id = await firestore.createFornecedor(data);
+      const nome = (data.name || '').trim();
+      if (nome) {
+        setFornecedores((prev) => {
+          if (prev.some((f) => f.id === id)) return prev;
+          return [...prev, { id, name: nome }].sort((a, b) =>
+            a.name.localeCompare(b.name, 'pt-BR')
+          );
+        });
+      }
+      return id;
     } catch (e: any) {
       setError(e.message || 'Erro ao criar fornecedor');
       throw e;

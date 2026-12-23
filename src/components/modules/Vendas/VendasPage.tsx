@@ -4,7 +4,6 @@ import {
   Button,
   Card,
   Col,
-  DatePicker,
   Empty,
   Form,
   Input,
@@ -19,7 +18,7 @@ import {
   Typography,
   message,
 } from 'antd';
-import { BrazilianInputNumber } from '../../common';
+import { BrazilianInputNumber, DateField } from '../../common';
 import {
   DeleteOutlined,
   EditOutlined,
@@ -44,16 +43,16 @@ import {
   STATUS_VENDA_COLORS,
   STATUS_VENDA_LABELS,
   STATUS_VENDA_OPTIONS,
+  dayjsParaISO,
   formatDateBR,
   round2,
-  todayISO,
 } from '../../../utils/format';
-import { validarDataISO, validarDataNaoFutura, paraNumeroBR } from '../../../utils/validation';
+import { paraNumeroBR, validarEdicaoVenda, validarVenda } from '../../../utils/validation';
+import { regraNumero } from '../../../utils/formRules';
 import { formatarMoeda } from '../../../utils/costCalculator';
 
 
 import { obterCustosInsumosProduto } from '../../../utils/adapters';
-import { validarEdicaoVenda, validarVenda } from '../../../utils/validation';
 import { correspondeBusca } from '../../../utils/search';
 import { vendaEstaPaga } from '../../../utils/finance';
 
@@ -135,7 +134,7 @@ function VendaCreateModal({
     }
     const receita = receitas.find((r) => r.id === values.produtoId);
     const cliente = values.clienteId ? clientes.find((c) => c.id === values.clienteId) : null;
-    const dataISO = values.data ? values.data.format('YYYY-MM-DD') : '';
+    const dataISO = dayjsParaISO(values.data);
     const qtd = paraNumeroBR(values.quantidade);
     const preco = paraNumeroBR(values.valorUnitario);
     if (!Number.isFinite(qtd) || qtd <= 0) {
@@ -248,46 +247,34 @@ function VendaCreateModal({
             <Form.Item
               name="quantidade"
               label="Quantidade"
-              rules={[{ required: true, message: 'Informe a quantidade.' }]}
+              rules={[
+                { required: true, message: 'Informe a quantidade.' },
+                regraNumero('quantidade', { artigo: 'a' }),
+              ]}
             >
-              <BrazilianInputNumber min={0.01} step={1} style={{ width: '100%' }} inputMode="decimal" />
+              <BrazilianInputNumber step={1} style={{ width: '100%' }} inputMode="decimal" />
             </Form.Item>
           </Col>
           <Col xs={24} sm={8}>
             <Form.Item
               name="valorUnitario"
               label="Valor unitário (R$)"
-              rules={[{ required: true, message: 'Informe o valor unitário.' }]}
+              rules={[
+                { required: true, message: 'Informe o valor unitário.' },
+                regraNumero('valor unitário', { artigo: 'o', permitirZero: true }),
+              ]}
             >
-              <BrazilianInputNumber min={0} step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
+              <BrazilianInputNumber step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
             </Form.Item>
           </Col>
           <Col xs={24} sm={8}>
-            <Form.Item
+            <DateField
               name="data"
               label="Data"
-              rules={[
-                { required: true, message: 'Informe a data.' },
-                ({ getFieldValue }: { getFieldValue: (name: string) => any }) => {
-                  const value = getFieldValue('data');
-                  if (!value) return Promise.resolve();
-                  const dateStr = value ? formatDayjs(value, 'YYYY-MM-DD') : '';
-                  const err = validarDataNaoFutura(dateStr, todayISO(), 'data da venda');
-                  if (err) {
-                    message.warning(err);
-                    return Promise.reject(new Error(err));
-                  }
-                  return Promise.resolve();
-                }
-              ] as any}
-            >
-              <DatePicker
-                format="DD/MM/YYYY"
-                style={{ width: '100%' }}
-                allowClear={false}
-                disabledDate={(current) => current && current.isAfter(dayjs(), 'day')}
-              />
-            </Form.Item>
+              campo="data da venda"
+              policy="naoFutura"
+              resetKey={open}
+            />
           </Col>
         </Row>
 
@@ -380,7 +367,7 @@ function VendaEditModal({
       : null;
     const produto = receita || produtoFallback;
     const cliente = values.clienteId ? clientes.find((c) => c.id === values.clienteId) : null;
-    const dataISO = values.data ? values.data.format('YYYY-MM-DD') : '';
+    const dataISO = dayjsParaISO(values.data);
     const qtd = paraNumeroBR(values.quantidade);
     const preco = paraNumeroBR(values.valorUnitario);
     if (!Number.isFinite(qtd) || qtd <= 0) {
@@ -529,10 +516,12 @@ function VendaEditModal({
               <Form.Item
                 name="quantidade"
                 label="Quantidade"
-                rules={[{ required: true, message: 'Informe a quantidade.' }]}
+                rules={[
+                  { required: true, message: 'Informe a quantidade.' },
+                  regraNumero('quantidade', { artigo: 'a', inteiro: !isProduction }),
+                ]}
               >
                 <BrazilianInputNumber
-                  min={0.01}
                   step={isProduction ? 0.01 : 1}
                   style={{ width: '100%' }}
                   inputMode="decimal"
@@ -543,37 +532,22 @@ function VendaEditModal({
               <Form.Item
                 name="valorUnitario"
                 label="Valor unitário (R$)"
-                rules={[{ required: true, message: 'Informe o valor unitário.' }]}
+                rules={[
+                  { required: true, message: 'Informe o valor unitário.' },
+                  regraNumero('valor unitário', { artigo: 'o', permitirZero: true }),
+                ]}
               >
-                <BrazilianInputNumber min={0} step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
+                <BrazilianInputNumber step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
               </Form.Item>
             </Col>
             <Col xs={24} sm={8}>
-              <Form.Item
+              <DateField
                 name="data"
                 label="Data"
-                rules={[
-                  { required: true, message: 'Informe a data.' },
-                  ({ getFieldValue }: { getFieldValue: (name: string) => any }) => {
-                    const value = getFieldValue('data');
-                    if (!value) return Promise.resolve();
-                    const dateStr = value ? formatDayjs(value, 'YYYY-MM-DD') : '';
-                    const err = validarDataNaoFutura(dateStr, todayISO(), 'data da venda');
-                    if (err) {
-                      message.warning(err);
-                      return Promise.reject(new Error(err));
-                    }
-                    return Promise.resolve();
-                  }
-                ] as any}
-              >
-                <DatePicker
-                  format="DD/MM/YYYY"
-                  style={{ width: '100%' }}
-                  allowClear={false}
-                  disabledDate={(current) => current && current.isAfter(dayjs(), 'day')}
-                />
-              </Form.Item>
+                campo="data da venda"
+                policy="naoFutura"
+                resetKey={`${open}-${venda?.id ?? ''}`}
+              />
             </Col>
           </Row>
 
@@ -611,15 +585,6 @@ function VendaEditModal({
     </ModalWrapper>
   );
 }
-
-const formatDayjs = (d: any, fmt?: string): string => {
-  if (!d) return '';
-  if (typeof d.format === 'function') {
-    const result = d.format(fmt);
-    return typeof result === 'string' ? result : String(result);
-  }
-  return '';
-};
 
 export default function VendasPage() {
   const { data: vendas, loading, error, refresh } = useVendas();

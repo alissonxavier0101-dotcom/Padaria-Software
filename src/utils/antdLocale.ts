@@ -1,0 +1,47 @@
+export const VALIDATE_MESSAGES_PT_BR = {
+  default: 'Erro de validação no campo ${label}.',
+  required: 'Informe ${label}.',
+  enum: '${label} deve ser um dos valores permitidos: [${enum}].',
+  whitespace: '${label} não pode conter apenas espaços.',
+  date: {
+    format: 'O formato de data de ${label} é inválido.',
+    parse: '${label} não pôde ser convertida em data.',
+    invalid: '${label} é uma data inválida.',
+  },
+  types: {
+    string: '${label} não é um texto válido.',
+    method: '${label} não é um método válido.',
+    array: '${label} não é uma lista válida.',
+    object: '${label} não é um objeto válido.',
+    number: '${label} não é um número válido.',
+    date: '${label} não é uma data válida.',
+    boolean: '${label} não é um booleano válido.',
+    integer: '${label} deve ser um número inteiro.',
+    float: '${label} deve ser um número decimal.',
+    regexp: '${label} não é uma expressão válida.',
+    email: '${label} não é um e-mail válido.',
+    url: '${label} não é um endereço válido.',
+    hex: '${label} não é um valor hexadecimal válido.',
+  },
+  string: {
+    len: '${label} deve ter ${len} caracteres.',
+    min: '${label} deve ter pelo menos ${min} caracteres.',
+    max: '${label} deve ter no máximo ${max} caracteres.',
+    range: '${label} deve ter entre ${min} e ${max} caracteres.',
+  },
+  number: {
+    len: '${label} deve ser igual a ${len}.',
+    min: 'O valor mínimo de ${label} é ${min}.',
+    max: 'O valor máximo de ${label} é ${max}.',
+    range: '${label} deve estar entre ${min} e ${max}.',
+  },
+  array: {
+    len: '${label} deve ter ${len} itens.',
+    min: '${label} deve ter pelo menos ${min} itens.',
+    max: '${label} deve ter no máximo ${max} itens.',
+    range: '${label} deve ter entre ${min} e ${max} itens.',
+  },
+  pattern: {
+    mismatch: '${label} não está no formato válido.',
+  },
+};

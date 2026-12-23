@@ -1,5 +1,6 @@
 import { Modal, Button } from 'antd';
-import { useEffect, useRef, useState } from 'react';
+import { CloseOutlined } from '@ant-design/icons';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 type ButtonPropsWithoutColor = Omit<React.ComponentProps<typeof Button>, 'color'>;
 
@@ -41,7 +42,42 @@ export default function ModalWrapper({
   forceRender = false,
 }: ModalWrapperProps) {
   const [isMobile, setIsMobile] = useState(false);
+  const [modal, modalContextHolder] = Modal.useModal();
   const initialFocusRef = useRef<HTMLButtonElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const baselineRef = useRef<string | null>(null);
+
+  const captureSnapshot = useCallback(() => {
+    const root = contentRef.current;
+    if (!root) return '';
+    const parts: string[] = [];
+
+    root.querySelectorAll('input, textarea, select').forEach((el) => {
+      const input = el as HTMLInputElement;
+      if (input.classList.contains('ant-select-selection-search-input')) return;
+      if (input.type === 'hidden' || input.type === 'file') return;
+      const identifier = input.name || input.id || input.getAttribute('aria-label') || input.type;
+      if (input.type === 'checkbox' || input.type === 'radio') {
+        parts.push(`${identifier}:${input.checked ? '1' : '0'}`);
+      } else {
+        parts.push(`${identifier}:${input.value}`);
+      }
+    });
+
+    root
+      .querySelectorAll('.ant-select-selection-item, .ant-select-selection-placeholder')
+      .forEach((el) => {
+        parts.push(`select:${(el.textContent || '').trim()}`);
+      });
+
+    root.querySelectorAll('.ant-switch').forEach((el) => {
+      parts.push(`switch:${el.getAttribute('aria-checked') || ''}`);
+    });
+
+    const text = (root.innerText || root.textContent || '').replace(/\s+/g, ' ').trim();
+    parts.push(`text:${text}`);
+    return parts.join('|');
+  }, []);
 
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 768);
@@ -51,16 +87,48 @@ export default function ModalWrapper({
   }, []);
 
   useEffect(() => {
+    if (!open) {
+      baselineRef.current = null;
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      baselineRef.current = captureSnapshot();
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, [open, captureSnapshot]);
+
+  useEffect(() => {
     if (open) {
       setTimeout(() => initialFocusRef.current?.focus(), 100);
     }
   }, [open]);
 
+  const requestClose = () => {
+    if (loading) return;
+    const baseline = baselineRef.current;
+    const current = captureSnapshot();
+    if (!baseline || baseline === current) {
+      onClose();
+      return;
+    }
+    modal.confirm({
+      title: 'Descartar alterações?',
+      content: 'Há informações preenchidas que ainda não foram salvas. Deseja fechar e descartar essas alterações?',
+      okText: 'Descartar e fechar',
+      cancelText: 'Continuar editando',
+      okButtonProps: { danger: true },
+      centered: true,
+      onOk: () => {
+        onClose();
+      },
+    });
+  };
+
   const defaultFooter = (
     <>
       <Button
         key="cancel"
-        onClick={onClose}
+        onClick={requestClose}
         {...cancelButtonProps}
         type="default"
       >
@@ -130,29 +198,34 @@ export default function ModalWrapper({
       };
 
   return (
-    <Modal
-      open={open}
-      onCancel={onClose}
-      onOk={onConfirm}
-      title={title}
-      width={modalWidth}
-      rootClassName="modal-wrapper"
-      style={
-        isFullScreen
-          ? { top: 0, margin: 0, paddingBottom: 0, maxWidth: '100vw' }
-          : undefined
-      }
-      destroyOnHidden={destroyOnHidden}
-      centered={centered && !isFullScreen}
-      maskClosable={!loading}
-      okText={confirmText}
-      cancelText={cancelText}
-      confirmLoading={loading}
-      footer={footer ?? defaultFooter}
-      styles={modalStyles}
-      forceRender={forceRender}
-    >
-      {children}
-    </Modal>
+    <>
+      {modalContextHolder}
+      <Modal
+        open={open}
+        onCancel={requestClose}
+        onOk={onConfirm}
+        title={title}
+        width={modalWidth}
+        rootClassName="modal-wrapper"
+        style={
+          isFullScreen
+            ? { top: 0, margin: 0, paddingBottom: 0, maxWidth: '100vw' }
+            : undefined
+        }
+        destroyOnHidden={destroyOnHidden}
+        centered={centered && !isFullScreen}
+        maskClosable={!loading}
+        okText={confirmText}
+        cancelText={cancelText}
+        closable={{ 'aria-label': 'Fechar' }}
+        closeIcon={<CloseOutlined aria-label="Fechar" />}
+        confirmLoading={loading}
+        footer={footer ?? defaultFooter}
+        styles={modalStyles}
+        forceRender={forceRender}
+      >
+        <div ref={contentRef}>{children}</div>
+      </Modal>
+    </>
   );
 }

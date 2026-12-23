@@ -5,7 +5,6 @@ import {
   Card,
   Col,
   Collapse,
-  DatePicker,
   Empty,
   Form,
   Input,
@@ -20,7 +19,7 @@ import {
   Typography,
   message,
 } from 'antd';
-import { BrazilianInputNumber } from '../../common';
+import { BrazilianInputNumber, DateField } from '../../common';
 import {
   DeleteOutlined,
   EditOutlined,
@@ -46,6 +45,7 @@ import {
   STATUS_VENDA_COLORS,
   STATUS_VENDA_LABELS,
   STATUS_VENDA_OPTIONS,
+  dayjsParaISO,
   formatDateBR,
   formatQuantity,
   round2,
@@ -67,13 +67,12 @@ import {
   validarOpcao,
   validarProducao,
   validarTextoTamanho,
-  validarDataISO,
-  validarDataNaoFutura,
   paraNumeroBR,
   FORMAS_PAGAMENTO,
   STATUS_VENDA,
 } from '../../../utils/validation';
-import { correspondeBusca } from '../../../utils/search';
+import { regraNumero } from '../../../utils/formRules';
+import { correspondeBusca, normalizarTextoBusca } from '../../../utils/search';
 
 interface ProducaoPreview {
   baixas: ReturnType<typeof calcularBaixaEstoque>;
@@ -162,10 +161,12 @@ function ProducaoCreateModal({
   const [form] = Form.useForm<ProducaoFormValues>();
   const [saving, setSaving] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [receitaSearch, setReceitaSearch] = useState('');
 
   useEffect(() => {
     if (!open) return;
     form.resetFields();
+    setReceitaSearch('');
     form.setFieldsValue({
       receitaId: undefined,
       quantidade: 1,
@@ -183,6 +184,11 @@ function ProducaoCreateModal({
   const fornadas = Number(fornadasRaw) || 0;
   const preco = Number(precoRaw) || 0;
   const receita = receitas.find((r) => r.id === receitaId);
+  const previewVisivel = Boolean(
+    receita &&
+      (!receitaSearch.trim() ||
+        normalizarTextoBusca(receitaSearch) === normalizarTextoBusca(receita.nome))
+  );
 
   const preview = useMemo(
     () => calcularPreviewProducao(receita, fornadas, preco, insumos, receitas),
@@ -193,6 +199,7 @@ function ProducaoCreateModal({
 
   const handleReceitaChange = (id: string) => {
     const receita = receitas.find((r) => r.id === id);
+    setReceitaSearch(receita?.nome || '');
     if (receita) {
       form.setFieldsValue({
         precoVendaUnitario: Number(receita.precoVendaPraticado || receita.precoVendaSugerido || 0),
@@ -210,7 +217,7 @@ function ProducaoCreateModal({
     }
     const receitaSel = receitas.find((r) => r.id === values.receitaId);
     const cliente = values.clienteId ? clientes.find((c) => c.id === values.clienteId) : null;
-    const dataISO = values.data ? values.data.format('YYYY-MM-DD') : '';
+    const dataISO = dayjsParaISO(values.data);
     const qtdFornadas = paraNumeroBR(values.quantidade);
     const precoVenda = paraNumeroBR(values.precoVendaUnitario);
     if (!Number.isFinite(qtdFornadas) || qtdFornadas <= 0) {
@@ -330,6 +337,7 @@ function ProducaoCreateModal({
             placeholder="Selecione a receita para produzir"
             options={receitas.map((r) => ({ value: r.id, label: r.nome }))}
             optionFilterProp="label"
+            onSearch={(value) => setReceitaSearch(value)}
             onChange={handleReceitaChange}
             notFoundContent="Nenhuma receita cadastrada"
           />
@@ -349,45 +357,33 @@ function ProducaoCreateModal({
             <Form.Item
               name="quantidade"
               label="Fornadas"
-              rules={[{ required: true, message: 'Informe as fornadas.' }]}
+              rules={[
+                { required: true, message: 'Informe as fornadas.' },
+                regraNumero('quantidade de fornadas', { artigo: 'a', inteiro: true }),
+              ]}
             >
-              <BrazilianInputNumber min={1} precision={0} step={1} style={{ width: '100%' }} inputMode="numeric" />
+              <BrazilianInputNumber step={1} style={{ width: '100%' }} inputMode="numeric" />
             </Form.Item>
           </Col>
           <Col xs={24} sm={8}>
-            <Form.Item
+            <DateField
               name="data"
               label="Data da produção"
-              rules={[
-                { required: true, message: 'Informe a data.' },
-                ({ getFieldValue }: { getFieldValue: (name: string) => any }) => {
-                  const value = getFieldValue('data');
-                  if (!value) return Promise.resolve();
-                  const dateStr = value ? formatDayjs(value, 'YYYY-MM-DD') : '';
-                  const err = validarDataNaoFutura(dateStr, todayISO(), 'data da produção');
-                  if (err) {
-                    message.warning(err);
-                    return Promise.reject(new Error(err));
-                  }
-                  return Promise.resolve();
-                }
-              ] as any}
-            >
-              <DatePicker
-                format="DD/MM/YYYY"
-                style={{ width: '100%' }}
-                allowClear={false}
-                disabledDate={(current) => Boolean(current && current.isAfter(dayjs(), 'day'))}
-              />
-            </Form.Item>
+              campo="data da produção"
+              policy="naoFutura"
+              resetKey={open}
+            />
           </Col>
           <Col xs={24} sm={8}>
             <Form.Item
               name="precoVendaUnitario"
               label="Preço de venda unitário (R$)"
-              rules={[{ required: true, message: 'Informe o preço de venda.' }]}
+              rules={[
+                { required: true, message: 'Informe o preço de venda.' },
+                regraNumero('preço de venda', { artigo: 'o', permitirZero: true }),
+              ]}
             >
-              <BrazilianInputNumber min={0} step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
+              <BrazilianInputNumber step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
             </Form.Item>
           </Col>
         </Row>
@@ -417,7 +413,7 @@ function ProducaoCreateModal({
           </Col>
         </Row>
 
-        {receita && preview && (
+        {receita && preview && previewVisivel && (
           <Card size="small" title="Prévia da produção" style={{ marginTop: 4 }}>
             {preview.erro ? (
               <Alert type="error" showIcon message={preview.erro} />
@@ -541,7 +537,7 @@ function ProducaoEditModal({
     } catch {
       return;
     }
-    const dataISO = values.data ? values.data.format('YYYY-MM-DD') : '';
+    const dataISO = dayjsParaISO(values.data);
     const qtd = paraNumeroBR(values.quantidadeProduzida);
     const preco = paraNumeroBR(values.precoVendaUnitario);
     if (!Number.isFinite(qtd) || qtd <= 0) {
@@ -636,26 +632,36 @@ function ProducaoEditModal({
           />
           <Row gutter={12}>
             <Col xs={24} sm={8}>
-              <Form.Item name="data" label="Data" rules={[{ required: true, message: 'Informe a data.' }]}>
-                <DatePicker format="DD/MM/YYYY" style={{ width: '100%' }} allowClear={false} />
-              </Form.Item>
+              <DateField
+                name="data"
+                label="Data"
+                campo="data da produção"
+                policy="naoFutura"
+                resetKey={`${open}-${producao?.id ?? ''}`}
+              />
             </Col>
             <Col xs={24} sm={8}>
               <Form.Item
                 name="quantidadeProduzida"
                 label="Quantidade produzida"
-                rules={[{ required: true, message: 'Informe a quantidade.' }]}
+                rules={[
+                  { required: true, message: 'Informe a quantidade.' },
+                  regraNumero('quantidade produzida', { artigo: 'a' }),
+                ]}
               >
-                <BrazilianInputNumber min={0.01} step={0.01} style={{ width: '100%' }} inputMode="decimal" />
+                <BrazilianInputNumber step={0.01} style={{ width: '100%' }} inputMode="decimal" />
               </Form.Item>
             </Col>
             <Col xs={24} sm={8}>
               <Form.Item
                 name="precoVendaUnitario"
                 label="Preço venda unit. (R$)"
-                rules={[{ required: true, message: 'Informe o preço.' }]}
+                rules={[
+                  { required: true, message: 'Informe o preço.' },
+                  regraNumero('preço de venda', { artigo: 'o', permitirZero: true }),
+                ]}
               >
-                <BrazilianInputNumber min={0} step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
+                <BrazilianInputNumber step={0.01} precision={2} style={{ width: '100%' }} inputMode="decimal" />
               </Form.Item>
             </Col>
           </Row>
@@ -697,15 +703,6 @@ function ProducaoEditModal({
     </ModalWrapper>
   );
 }
-
-const formatDayjs = (d: any, fmt?: string): string => {
-  if (!d) return '';
-  if (typeof d.format === 'function') {
-    const result = d.format(fmt);
-    return typeof result === 'string' ? result : String(result);
-  }
-  return '';
-};
 
 export default function ProducaoPage() {
   const { data: producoes, loading, error, refresh } = useProducoes();

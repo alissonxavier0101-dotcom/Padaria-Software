@@ -27,6 +27,7 @@ import {
 } from '../../../utils/adapters';
 import { formatarMoeda } from '../../../utils/costCalculator';
 import { formatQuantity } from '../../../utils/format';
+import { paraNumeroBR } from '../../../utils/validation';
 
 function GroupEditorModal({
   open,
@@ -87,7 +88,7 @@ function GroupEditorModal({
       message.warning('Selecione um insumo.');
       return;
     }
-    const qtd = Number(quantidade);
+    const qtd = paraNumeroBR(quantidade);
     if (!Number.isFinite(qtd) || qtd <= 0) {
       message.warning('Informe uma quantidade maior que zero.');
       return;
@@ -208,11 +209,10 @@ function GroupEditorModal({
               Quantidade
             </Typography.Text>
             <BrazilianInputNumber
-              min={0.0001}
               step={1}
               style={{ width: '100%' }}
               value={quantidade}
-              onChange={(v) => setQuantidade(v as number | null)}
+              onChange={(v: number | string | null) => setQuantidade(typeof v === 'number' ? v : v === null ? null : Number(v))}
               inputMode="decimal"
             />
           </Col>

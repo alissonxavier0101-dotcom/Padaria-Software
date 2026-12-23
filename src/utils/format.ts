@@ -84,6 +84,19 @@ export function todayISO(base: Date = new Date()): string {
   return new Date(base.getTime() - base.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 }
 
+/**
+ * Converte um valor Dayjs do DatePicker para YYYY-MM-DD com segurança.
+ * Retorna string vazia para valores ausentes ou datas inválidas.
+ */
+export function dayjsParaISO(value: unknown): string {
+  if (!value || typeof value !== 'object') return '';
+  const candidate = value as { isValid?: () => boolean; format?: (fmt: string) => string };
+  if (typeof candidate.isValid !== 'function' || !candidate.isValid()) return '';
+  if (typeof candidate.format !== 'function') return '';
+  const formatted = candidate.format('YYYY-MM-DD');
+  return typeof formatted === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(formatted) ? formatted : '';
+}
+
 export function formatDateBR(value?: string | Date | null): string {
   if (!value) return '—';
   if (typeof value === 'string') {

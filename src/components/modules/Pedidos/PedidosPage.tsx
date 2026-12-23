@@ -4,7 +4,6 @@ import {
   Button,
   Card,
   Col,
-  DatePicker,
   Empty,
   Form,
   Input,
@@ -19,7 +18,7 @@ import {
   Typography,
   message,
 } from 'antd';
-import { BrazilianInputNumber } from '../../common';
+import { BrazilianInputNumber, DateField } from '../../common';
 import {
   CalendarOutlined,
   DeleteOutlined,
@@ -42,12 +41,11 @@ import {
   STATUS_PEDIDO_COLORS,
   STATUS_PEDIDO_LABELS,
   STATUS_PEDIDO_OPTIONS,
+  dayjsParaISO,
   formatDateBR,
-  todayISO,
 } from '../../../utils/format';
-import { validarPedido, validarDataISO, validarDataNaoFutura, paraNumeroBR } from '../../../utils/validation';
-
-
+import { paraNumeroBR, validarPedido } from '../../../utils/validation';
+import { regraNumero } from '../../../utils/formRules';
 import { correspondeBusca } from '../../../utils/search';
 
 interface PedidoFormValues {
@@ -98,7 +96,7 @@ function PedidoCreateModal({
     }
     const cliente = clientes.find((c) => c.id === values.clienteId);
     const receita = receitas.find((r) => r.id === values.produtoId);
-    const dataEntrega = values.dataEntrega ? values.dataEntrega.format('YYYY-MM-DD') : '';
+    const dataEntrega = dayjsParaISO(values.dataEntrega);
     const quantidade = paraNumeroBR(values.quantidade);
     if (!Number.isFinite(quantidade) || quantidade <= 0) {
       form.setFields([{ name: 'quantidade', errors: ['Informe uma quantidade válida.'] }]);
@@ -202,37 +200,23 @@ function PedidoCreateModal({
             <Form.Item
               name="quantidade"
               label="Quantidade"
-              rules={[{ required: true, message: 'Informe a quantidade.' }]}
+              rules={[
+                { required: true, message: 'Informe a quantidade.' },
+                regraNumero('quantidade', { artigo: 'a', inteiro: true }),
+              ]}
             >
-              <BrazilianInputNumber min={1} precision={0} step={1} style={{ width: '100%' }} inputMode="numeric" />
+              <BrazilianInputNumber step={1} style={{ width: '100%' }} inputMode="numeric" />
             </Form.Item>
           </Col>
           <Col xs={24} sm={8}>
-            <Form.Item
+            <DateField
               name="dataEntrega"
               label="Data de entrega"
-              rules={[
-                { required: true, message: 'Informe a data de entrega.' },
-                ({ getFieldValue }: { getFieldValue: (name: string) => any }) => {
-                  const value = getFieldValue('dataEntrega');
-                  if (!value) return Promise.resolve();
-                  const dateStr = value ? formatDayjs(value, 'YYYY-MM-DD') : '';
-                  const err = validarDataNaoFutura(dateStr, todayISO(), 'data de entrega');
-                  if (err) {
-                    message.warning(err);
-                    return Promise.reject(new Error(err));
-                  }
-                  return Promise.resolve();
-                }
-              ] as any}
-            >
-              <DatePicker
-                format="DD/MM/YYYY"
-                style={{ width: '100%' }}
-                allowClear={false}
-                disabledDate={(current) => current && current.isBefore(dayjs(), 'day')}
-              />
-            </Form.Item>
+              campo="data de entrega"
+              policy="maxAnos"
+              maxAnosFuturo={10}
+              resetKey={open}
+            />
           </Col>
           <Col xs={24} sm={8}>
             <Form.Item
@@ -261,15 +245,6 @@ function PedidoCreateModal({
     </ModalWrapper>
   );
 }
-
-const formatDayjs = (d: any, fmt?: string): string => {
-  if (!d) return '';
-  if (typeof d.format === 'function') {
-    const result = d.format(fmt);
-    return typeof result === 'string' ? result : String(result);
-  }
-  return '';
-};
 
 export default function PedidosPage() {
   const { data: pedidos, loading, error, refresh } = usePedidos();

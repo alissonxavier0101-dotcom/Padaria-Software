@@ -2,7 +2,6 @@ import { Avatar, Button, Dropdown, Space, Typography, Tooltip } from 'antd';
 import { 
   LogoutOutlined, 
   UserOutlined, 
-  SettingOutlined, 
   MenuUnfoldOutlined, 
   MenuFoldOutlined,
   MoonOutlined,
@@ -23,16 +22,6 @@ export default function Header({ user, onLogout, collapsed, onToggleSider, isMob
   const { theme, toggleTheme } = useTheme();
 
   const menuItems = [
-    {
-      label: (
-        <Space>
-          <UserOutlined />
-          <span>Perfil</span>
-        </Space>
-      ),
-      key: 'profile',
-    },
-    { type: 'divider' as const },
     {
       label: (
         <Space>

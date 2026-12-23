@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   dataISOValida,
+  paraNumeroBR,
   possuiErros,
   validarCliente,
   validarDataNaoFutura,
@@ -18,8 +19,57 @@ import {
   validarValorNaoNegativo,
   validarValorPositivo
 } from './validation.ts';
+import { regraInteiroNoIntervalo, regraNumero } from './formRules.ts';
+import { dayjsParaISO } from './format.ts';
 
 const hoje = '2026-11-16';
+
+test('paraNumeroBR converte formatos brasileiros e padrão para número', () => {
+  assert.equal(paraNumeroBR('1.234,56'), 1234.56);
+  assert.equal(paraNumeroBR('12,34'), 12.34);
+  assert.equal(paraNumeroBR('12.34'), 12.34);
+  assert.equal(paraNumeroBR(12.34), 12.34);
+  assert.equal(paraNumeroBR('-50'), -50);
+  assert.equal(Number.isNaN(paraNumeroBR('abc')), true);
+});
+
+test('regras de formulário rejeitam valores inválidos com mensagens em pt-BR', async () => {
+  const regra = regraNumero('valor', { artigo: 'o' });
+  const validar = async (valor: unknown) => {
+    try {
+      await (regra as { validator: (rule: unknown, value: unknown) => Promise<unknown> }).validator({}, valor);
+      return null;
+    } catch (erro) {
+      return (erro as Error).message;
+    }
+  };
+
+  assert.equal(await validar(12.34), null);
+  const msgNegativo = await validar(-50);
+  assert.match(msgNegativo || '', /não pode ser negativo/);
+  assert.doesNotMatch(msgNegativo || '', /undefined|negative|must|greater/i);
+  const msgZero = await validar(0);
+  assert.match(msgZero || '', /maior que zero/);
+
+  const regraDia = regraInteiroNoIntervalo('dia do vencimento', 1, 31);
+  const validarDia = async (valor: unknown) => {
+    try {
+      await (regraDia as { validator: (rule: unknown, value: unknown) => Promise<unknown> }).validator({}, valor);
+      return null;
+    } catch (erro) {
+      return (erro as Error).message;
+    }
+  };
+  assert.equal(await validarDia(15), null);
+  assert.match((await validarDia(32)) || '', /entre 1 e 31/);
+  assert.match((await validarDia(1.5)) || '', /inteiro/);
+});
+
+test('dayjsParaISO protege contra datas inválidas', () => {
+  assert.equal(dayjsParaISO(undefined), '');
+  assert.equal(dayjsParaISO({ isValid: () => false, format: () => '2026-12-22' }), '');
+  assert.equal(dayjsParaISO({ isValid: () => true, format: () => '2026-12-22' }), '2026-12-22');
+});
 
 test('quantidade deve ser maior que zero', () => {
   assert.match(validarQuantidadePositiva(0) || '', /maior que zero/);

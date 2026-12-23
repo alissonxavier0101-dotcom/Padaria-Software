@@ -6,8 +6,9 @@ import Sider from './Sider';
 import Header from './Header';
 import BottomNav from './BottomNav';
 import { useAuth } from '../../hooks/useAuth';
+import { APP_BUILD_TIME, APP_VERSION, formatBuildTime } from '../../utils/version';
 
-const { Sider: AntSider, Header: AntHeader, Content } = AntLayout;
+const { Sider: AntSider, Header: AntHeader, Content, Footer } = AntLayout;
 
 export default function Layout() {
   const [collapsed, setCollapsed] = useState(false);
@@ -114,6 +115,21 @@ export default function Layout() {
         >
           <Outlet />
         </Content>
+
+        <Footer
+          style={{
+            textAlign: 'center',
+            padding: isMobile ? '8px 16px 76px' : '8px 16px 12px',
+            fontSize: 11,
+            lineHeight: 1.4,
+            color: 'var(--ant-text-tertiary)',
+            background: 'transparent',
+          }}
+          title={APP_BUILD_TIME ? `Build em ${APP_BUILD_TIME}` : undefined}
+        >
+          Padaria da Rô · versão {APP_VERSION}
+          {APP_BUILD_TIME ? ` · build ${formatBuildTime(APP_BUILD_TIME)}` : ''}
+        </Footer>
 
         {/* Bottom Navigation - only on mobile */}
         {isMobile && <BottomNav />}

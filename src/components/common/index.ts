@@ -5,3 +5,4 @@ export { default as StatusTag } from './StatusTag';
 export { default as ModalWrapper } from './ModalWrapper';
 export { default as FormLayout } from './FormLayout';
 export { default as BrazilianInputNumber } from './BrazilianInputNumber';
+export { default as DateField } from './DateField';

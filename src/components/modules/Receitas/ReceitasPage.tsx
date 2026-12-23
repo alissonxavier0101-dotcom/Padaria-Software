@@ -423,7 +423,7 @@ export default function ReceitasPage() {
 
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
                           <Tag color={margem >= 50 ? 'success' : margem >= 25 ? 'gold' : 'error'} style={{ marginInlineEnd: 0 }}>
-                            Margem {margem.toFixed(1)}%
+                            Margem {margem.toFixed(1).replace('.', ',')}%
                           </Tag>
                           {(receita.tempoPreparoMin || receita.tempoFornoMin) && (
                             <Typography.Text type="secondary" style={{ fontSize: 12 }}>
@@ -549,7 +549,7 @@ export default function ReceitasPage() {
               <Col xs={12} sm={6}>
                 <Statistic
                   title="Margem"
-                  value={margemPercentual(details)}
+                  value={margemPercentual(details).toFixed(1).replace('.', ',')}
                   suffix="%"
                   valueStyle={{ fontSize: 16 }}
                 />
